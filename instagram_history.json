@@ -52,7 +52,8 @@
     "https://ideas07576.tistory.com/375",
     "https://ideas07576.tistory.com/376",
     "https://ideas07576.tistory.com/378",
-    "https://ideas07576.tistory.com/379"
+    "https://ideas07576.tistory.com/379",
+    "https://ideas07576.tistory.com/380"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
@@ -474,6 +475,14 @@
       "link": "https://ideas07576.tistory.com/379",
       "title": "퇴직소득세 계산 — 퇴직금 1억, 근속 10년이면 426만원, 20년이면 123만원",
       "images": "20261128_2047",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-11-29T20:48:07.146023+09:00",
+      "link": "https://ideas07576.tistory.com/380",
+      "title": "퇴직금 IRP 해지 세금 — 1억 넣고 깨면 756만원, 연금으로 받으면 408만원",
+      "images": "20261129_2048",
       "cover": "navy",
       "threads_only": true
     }
@@ -1231,6 +1240,14 @@
       "media_id": "18081176849760283",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-11-29T20:46:43.258438+09:00",
+      "item": "20261129_skit-manito-etf",
+      "title": "마니또 선물로 ETF 1주 준 직장인",
+      "media_id": "18134717821772399",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
