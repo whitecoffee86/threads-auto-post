@@ -18,9 +18,12 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
   pairs    : kicker, title, legend[a 이름, b 이름], rows[{label, tag, a{value,ratio}, b{value,ratio}}], why
              — 항목마다 막대 두 개(a=초록, b=코랄)를 나란히 놓는 묶음 막대(예: 나이별 중앙값 vs 평균).
              ratio 는 전체 최댓값 대비 0~1, 값 글자는 막대 오른쪽에 붙는다.
+  flow     : kicker, title, steps[{q(질문 상자), exit{tag(예: 아니오), text, note, color}(선택, 오른쪽으로 빠지는 결론),
+             go(다음 질문으로 내려가는 화살표 글자, 예: 예)}], ends[{tag, text, note, color} 2개(마지막 질문의 두 갈래)],
+             why(선택) — 예/아니오 순서도(질문이 아래로 이어지고, 갈래마다 결론 상자)
   takeaway : title, checks[], foot, blog, quokka(선택)
 guess 의 drop 은 from/to 없이 pct 만 줘도 된다(큰 숫자 하나만 보여 줄 때).
-compare 에 tight: true 를 주면 막대 사이 간격을 줄인다(막대가 3개 이상이고 why 가 길 때).
+compare·answer 에 tight: true 를 주면 막대 사이 간격을 줄인다(막대가 3개 이상이고 why 가 길 때).
 2장은 넘기지 않은 사람에게 다시 뜨는 자리라, 그 장만 봐도 궁금해지게 쓴다.
 """
 import html
@@ -112,6 +115,25 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .tight .bars{gap:16px;margin:24px 0 22px}
 .tight .bar .track{height:80px}
 .pairs+.why{font-size:40px}
+.flow{display:flex;flex-direction:column;margin:40px 0 30px}
+.fr{display:grid;grid-template-columns:1fr 150px 330px;align-items:center}
+.fq{font-size:52px;font-weight:900;line-height:1.28;padding:34px 36px;border-radius:30px;word-break:keep-all;border:5px solid currentColor}
+.dark .fq{background:rgba(255,255,255,.07)}
+.light .fq{background:#fff}
+.fa{display:flex;flex-direction:column;align-items:center;font-size:32px;font-weight:900;line-height:1}
+.fa i{font-style:normal;font-size:60px;line-height:1;margin-top:4px}
+.fd{display:grid;grid-template-columns:1fr 480px;align-items:center;height:118px}
+.fd span{justify-self:center;font-size:34px;font-weight:900;display:flex;align-items:center;gap:12px}
+.fd span i{font-style:normal;font-size:60px}
+.fl{border-radius:28px;padding:26px 26px;color:#fff;word-break:keep-all}
+.fl b{display:block;font-size:44px;font-weight:900;line-height:1.22}
+.fl span{display:block;font-size:32px;font-weight:700;opacity:.92;margin-top:10px;line-height:1.3}
+.fends{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.fend{display:flex;flex-direction:column}
+.fend .ft{align-self:center;font-size:34px;font-weight:900;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.fend .ft i{font-style:normal;font-size:56px}
+.fend .fl b{font-size:50px}
+.flow+.why{font-size:40px}
 """
 
 GROW = "<div class='grow'></div>"
@@ -178,7 +200,8 @@ def slide(s, n, total):
                   f"<div class='t' style='left:0'>{e(t.get('from'))}</div>"
                   f"<div class='t' style='right:0'>{e(t.get('to'))}</div></div><div class='grow'></div>")
         if not tl and s.get("bars"):
-            tl = f"<div class='bars'>{bars_html(s['bars'])}</div><div class='grow'></div>"
+            tl = (f"<div class='{'tight' if s.get('tight') else ''}'><div class='bars'>{bars_html(s['bars'])}</div></div>"
+                  f"<div class='grow'></div>")
         body = (f"<div class='grow' style='flex:.55'></div><span class='label'>{e(s.get('label'))}</span>"
                 f"<div class='big fit'>{e(s.get('big'))}</div>"
                 f"<div class='sub' style='margin-top:30px'>{e(s.get('sub'))}</div>{tl or GROW}")
@@ -224,8 +247,34 @@ def slide(s, n, total):
         body = (f"<div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"{legend}<div class='pairs'>{rows}</div><div class='why'>{e(s.get('why'))}</div>")
+    elif k == "flow":
+        def leaf(x):
+            return (f"<div class='fl {x.get('color', 'green')}'><b>{e(x.get('text'))}</b>"
+                    + (f"<span>{e(x.get('note'))}</span>" if x.get("note") else "") + "</div>")
+        parts = []
+        st = s.get("steps", [])
+        for i, x in enumerate(st):
+            ex = x.get("exit")
+            if ex:
+                parts.append(f"<div class='fr'><div class='fq'>{e(x.get('q'))}</div>"
+                             f"<div class='fa'>{e(ex.get('tag'))}<i>→</i></div>{leaf(ex)}</div>")
+            else:
+                parts.append(f"<div class='fq'>{e(x.get('q'))}</div>")
+            if i < len(st) - 1 or s.get("ends"):
+                parts.append(f"<div class='fd'><span><i>↓</i>{e(x.get('go', ''))}</span></div>")
+        ends = s.get("ends") or []
+        if ends:
+            if parts and parts[-1].startswith("<div class='fd'>"):
+                parts.pop()
+            cells = "".join(f"<div class='fend'><div class='ft'><i>↓</i>{e(x.get('tag'))}</div>{leaf(x)}</div>"
+                            for x in ends)
+            parts.append(f"<div class='fends' style='margin-top:18px'>{cells}</div>")
+        why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
+                f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
+                f"<div class='flow'>{''.join(parts)}</div>{why}{GROW}")
     elif k == "takeaway":
-        checks = "".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
+        checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
         if s.get("quokka") and (QA / f"{s['quokka']}.webp").exists():
             blog += f"<img class='qs' src='{(QA / (s['quokka'] + '.webp')).as_uri()}'>"
