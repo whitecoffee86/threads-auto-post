@@ -53,7 +53,8 @@
     "https://ideas07576.tistory.com/376",
     "https://ideas07576.tistory.com/378",
     "https://ideas07576.tistory.com/379",
-    "https://ideas07576.tistory.com/380"
+    "https://ideas07576.tistory.com/380",
+    "https://ideas07576.tistory.com/381"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
@@ -483,6 +484,14 @@
       "link": "https://ideas07576.tistory.com/380",
       "title": "퇴직금 IRP 해지 세금 — 1억 넣고 깨면 756만원, 연금으로 받으면 408만원",
       "images": "20261129_2048",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-11-30T20:47:39.535485+09:00",
+      "link": "https://ideas07576.tistory.com/381",
+      "title": "퇴직금 일시금 연금 차이 — 퇴직금 3억, 10년 연금이면 세금 408만원 덜 낸다",
+      "images": "20261130_2047",
       "cover": "navy",
       "threads_only": true
     }
@@ -1264,6 +1273,14 @@
       "media_id": "18024606824729012",
       "kind": "video",
       "slot": "afternoon"
+    },
+    {
+      "at": "2026-11-30T20:46:23.574852+09:00",
+      "item": "20261130_skit-team-chat-capture",
+      "title": "팀 단톡에 계좌 캡처 보낸 직장인",
+      "media_id": "18401300815204613",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
