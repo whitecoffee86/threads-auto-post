@@ -1289,6 +1289,14 @@
       "media_id": "17890706718623436",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-01T16:46:32.525127+09:00",
+      "item": "20261201_mortgage-prepay-fee-train",
+      "title": "대출 조금씩 더 갚으면 몇 년 빨리 끝나?",
+      "media_id": "17943165819406536",
+      "kind": "video",
+      "slot": "afternoon"
     }
   ]
 }
