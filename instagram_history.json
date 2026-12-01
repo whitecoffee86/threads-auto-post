@@ -54,7 +54,8 @@
     "https://ideas07576.tistory.com/378",
     "https://ideas07576.tistory.com/379",
     "https://ideas07576.tistory.com/380",
-    "https://ideas07576.tistory.com/381"
+    "https://ideas07576.tistory.com/381",
+    "https://ideas07576.tistory.com/397"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
@@ -492,6 +493,14 @@
       "link": "https://ideas07576.tistory.com/381",
       "title": "퇴직금 일시금 연금 차이 — 퇴직금 3억, 10년 연금이면 세금 408만원 덜 낸다",
       "images": "20261130_2047",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-01T20:48:14.534975+09:00",
+      "link": "https://ideas07576.tistory.com/397",
+      "title": "QQQM SCHD TLT 포트폴리오 11월 결산 — 최악의 달 −8.1%, 손실 확정으로 양도세는 0원",
+      "images": "20261201_2048",
       "cover": "navy",
       "threads_only": true
     }
@@ -1297,6 +1306,14 @@
       "media_id": "17943165819406536",
       "kind": "video",
       "slot": "afternoon"
+    },
+    {
+      "at": "2026-12-01T20:46:54.689927+09:00",
+      "item": "20261201_skit-smile-award",
+      "title": "송년회에서 '올해의 미소상' 받은 투자 3년차 직장인",
+      "media_id": "18133174648872287",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
