@@ -55,7 +55,8 @@
     "https://ideas07576.tistory.com/379",
     "https://ideas07576.tistory.com/380",
     "https://ideas07576.tistory.com/381",
-    "https://ideas07576.tistory.com/397"
+    "https://ideas07576.tistory.com/397",
+    "https://ideas07576.tistory.com/383"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
@@ -501,6 +502,14 @@
       "link": "https://ideas07576.tistory.com/397",
       "title": "QQQM SCHD TLT 포트폴리오 11월 결산 — 최악의 달 −8.1%, 손실 확정으로 양도세는 0원",
       "images": "20261201_2048",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-02T20:00:44.111184+09:00",
+      "link": "https://ideas07576.tistory.com/383",
+      "title": "연말정산 환급금 계산 — 연봉 5천 결정세액 250만원, 연금저축 600만원 넣으면 99만원 더 받는다",
+      "images": "20261202_2000",
       "cover": "navy",
       "threads_only": true
     }
@@ -1330,6 +1339,14 @@
       "media_id": "18006060606034174",
       "kind": "video",
       "slot": "afternoon"
+    },
+    {
+      "at": "2026-12-02T19:59:23.845099+09:00",
+      "item": "20261202_skit-dream-resign",
+      "title": "꿈에서 사표 던지고 지각한 직장인",
+      "media_id": "18613541365071961",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
