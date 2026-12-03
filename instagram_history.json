@@ -56,7 +56,8 @@
     "https://ideas07576.tistory.com/380",
     "https://ideas07576.tistory.com/381",
     "https://ideas07576.tistory.com/397",
-    "https://ideas07576.tistory.com/383"
+    "https://ideas07576.tistory.com/383",
+    "https://ideas07576.tistory.com/384"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
@@ -510,6 +511,14 @@
       "link": "https://ideas07576.tistory.com/383",
       "title": "연말정산 환급금 계산 — 연봉 5천 결정세액 250만원, 연금저축 600만원 넣으면 99만원 더 받는다",
       "images": "20261202_2000",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-03T20:48:50.787631+09:00",
+      "link": "https://ideas07576.tistory.com/384",
+      "title": "신용카드 소득공제 계산 — 연봉 5천, 2천만원 쓰면 신용카드만 18만원, 체크카드 섞으면 37만원",
+      "images": "20261203_2048",
       "cover": "navy",
       "threads_only": true
     }
@@ -1355,6 +1364,14 @@
       "media_id": "17943534435402270",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-03T20:47:27.733496+09:00",
+      "item": "20261203_skit-silent-mode-fill",
+      "title": "조용한 사무실에 울린 '매수 체결' 알림",
+      "media_id": "18134133121888068",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
