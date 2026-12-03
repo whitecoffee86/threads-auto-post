@@ -658,6 +658,9 @@ def extract_visual_content(post: dict) -> dict | None:
 - stat_value는 "800만원", "3배", "1위"처럼 단위까지 포함한 문자열로.
 - table_rows는 2~5개, table_columns는 정확히 2개.
 - process_steps는 3~5개, 각 title은 10자 이내, desc는 20자 이내, emoji는 단계 내용에 맞는 것 1개.
+- 막대(bar)는 비교 대상이 3개 이상일 때만. 숫자 두 개 비교(A 7% vs B 2.96%)는 bar 로 만들지 말고
+  "stat"(더 센 숫자 하나)이나 "table"로. donut 은 실제 구성비 3~4조각이고 합이 100% 일 때만
+  ('A 40% + 나머지 60%' 같은 두 조각 금지). 의미 있는 그림이 안 나오면 "none".
 - 형태 선택 우선순위: 방법/확인법/절차 글이면 process, 두 대상 비교면 table, 대표 숫자 하나면 stat,
   비교 가능한 수치 세트가 있으면 bar/line/donut. 글의 핵심 메시지를 가장 잘 보여주는 것을 골라.
 
@@ -688,6 +691,14 @@ def extract_visual_content(post: dict) -> dict | None:
             labels = data.get("labels") or []
             values = data.get("values") or []
             if len(labels) < 2 or len(labels) != len(values):
+                return None
+            # 2026-12-03 사용자: 막대 2개짜리 무의미한 그래프가 많음 → 막대·추이는 3개 이상, 도넛은 3조각 이상·합 100% 근처
+            if len(values) < 3:
+                print(f"{content_type} 값이 {len(values)}개뿐 — 그래프 안 씀")
+                return None
+            if content_type == "donut" and "%" in str(data.get("unit", "")) \
+                    and not 95 <= sum(float(v) for v in values) <= 105:
+                print(f"도넛 합이 {sum(float(v) for v in values)}% — 그래프 안 씀")
                 return None
             return {
                 "content_type": content_type,
@@ -1180,7 +1191,8 @@ def render_card_image(hook: str, category: str, out_path: Path):
             f'<rect x="{x}" y="{y}" width="{bar_w}" height="{h}" fill="{BRAND_GOLD}" opacity="0.08"/>'
         )
         x += bar_w + gap
-    candlesticks_svg = "".join(bars)
+    # 2026-12-03 사용자: "무의미한 막대그래프" — 배경 장식 막대(가짜 캔들)를 뺌. 글자만 남긴 깔끔한 카드
+    candlesticks_svg = ""
 
     html = f"""
     <html>
@@ -1320,6 +1332,15 @@ def build_raw_url(path: Path) -> str:
     return f"https://raw.githubusercontent.com/{REPO_OWNER}/{REPO_NAME}/{REPO_BRANCH}/{path.as_posix()}"
 
 
+def has_korean_font() -> bool:
+    """러너에 한글 글꼴이 없으면 카드가 □□□ 로 깨짐(12/1 23시). 없으면 이미지 없이 발행."""
+    try:
+        out = subprocess.run(["fc-list", ":lang=ko"], capture_output=True, text=True, timeout=20).stdout
+        return bool(out.strip())
+    except Exception:
+        return True
+
+
 def make_card_image_url(post: dict) -> str | None:
     """카드 이미지 생성 파이프라인.
 
@@ -1327,6 +1348,9 @@ def make_card_image_url(post: dict) -> str | None:
     2) 어떤 형태도 못 만들면 기존 후킹 문구 카드로 폴백
     3) 렌더링 → 커밋/푸시 → 공개 URL 반환 (실패 시 None)
     """
+    if not has_korean_font():
+        print("한글 글꼴 없음 — 깨진 카드 대신 텍스트만")
+        return None
     try:
         IMAGES_DIR.mkdir(exist_ok=True)
         filename = f"{datetime.now(KST).strftime('%Y%m%d_%H%M%S')}.png"
@@ -1572,6 +1596,9 @@ def publish_one(post: dict, data: dict, strict: bool = False) -> bool:
 def make_standalone_image_url(text: str, label: str) -> str | None:
     """스레드 전용 글용 후킹 문구 카드 (2026-10-15 매일 점검: 텍스트 글 조회 0대 → 이미지 붙임).
     숫자 차트는 만들지 않음(글에 없는 숫자를 지어낼 수 있어서) — 후킹 문구 카드만."""
+    if not has_korean_font():
+        print("한글 글꼴 없음 — 깨진 카드 대신 텍스트만")
+        return None
     try:
         IMAGES_DIR.mkdir(exist_ok=True)
         out_path = IMAGES_DIR / f"{datetime.now(KST).strftime('%Y%m%d_%H%M%S')}_s.png"
