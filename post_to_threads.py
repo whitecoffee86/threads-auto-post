@@ -207,17 +207,81 @@ def worn_first_line(text: str, recent_posts: list) -> bool:
     return sum(1 for r in recent_posts[-24:] if _tail(first_line(r.get("text", ""))) == t) >= 2
 
 
-def generate_fresh(client, prompt: str, recent_posts: list) -> str:
-    """생성 후 첫 줄이 최근 글과 같은 틀이면(또는 '그럼/그래서'로 시작하면) 한 번만 다시 씀."""
+# ── 소재 반복 막기 (2026-12-03 사용자와 함께) ─────────────────────
+# 12/2 글당 조회 3.4(2주 최저). 레버리지 비판·나스닥 −35%·달걀 바구니가 며칠 간격으로 다시 나옴.
+# → 최근 14일 글의 핵심 문장을 프롬프트에 넣고, 쓴 뒤 같은 소재·같은 핵심 숫자인지 한 번 판정해 겹치면 다시 씀.
+TOPIC_WINDOW_DAYS = 14
+
+
+def _gist(text: str) -> str:
+    lines = [l.strip() for l in (text or "").split("\n") if l.strip() and not l.strip().startswith("#")]
+    return " / ".join(lines[:2])[:140]
+
+
+def recent_gists(recent_posts: list, days: int = TOPIC_WINDOW_DAYS) -> list:
+    cutoff = datetime.now(KST) - timedelta(days=days)
+    out = []
+    for r in recent_posts:
+        try:
+            at = datetime.fromisoformat(r.get("at", ""))
+        except Exception:
+            continue
+        if (at if at.tzinfo else at.replace(tzinfo=KST)) >= cutoff:
+            out.append(_gist(r.get("text", "")))
+    return [g for g in out if g]
+
+
+def topic_block(recent_posts: list) -> str:
+    gists = recent_gists(recent_posts)
+    if not gists:
+        return ""
+    listing = "\n".join(f"  · {g}" for g in gists)
+    return ("\n\n[최근 14일에 이미 다룬 소재 — 같은 소재·같은 주장·같은 핵심 숫자(예: −35%, 2배)를 다시 쓰지 말 것. "
+            "원문에서 이 목록과 겹치지 않는 포인트를 고를 것]\n" + listing)
+
+
+def repeated_topic(client, text: str, recent_posts: list) -> str | None:
+    """새 글이 최근 14일 글과 사실상 같은 소재·주장이면 그 글의 핵심 문장을 돌려줌. 판정 실패면 None."""
+    gists = recent_gists(recent_posts)
+    if not gists:
+        return None
+    listing = "\n".join(f"{i}. {g}" for i, g in enumerate(gists, 1))
+    q = (f"[최근 글 목록]\n{listing}\n\n[새 글]\n{text}\n\n"
+         "새 글의 핵심 주장이나 소재가 목록의 어떤 글과 사실상 같은가? "
+         "(같은 오해를 같은 이유로 반박, 같은 핵심 숫자·사례 재사용, 같은 비유면 같음. 넓은 주제(ETF, 연금)만 같은 건 다름) "
+         "같으면 그 번호 하나만, 아니면 0 만 출력.")
+    try:
+        msg = client.messages.create(model="claude-opus-4-5", max_tokens=10,
+                                     messages=[{"role": "user", "content": q}])
+        m = re.search(r"\d+", msg.content[0].text)
+        n = int(m.group()) if m else 0
+    except Exception as e:
+        print(f"소재 반복 판정 실패(그대로 진행): {e}")
+        return None
+    return gists[n - 1] if 1 <= n <= len(gists) else None
+
+
+def generate_fresh(client, prompt: str, recent_posts: list, check_topic: bool = True) -> str:
+    """생성 후 첫 줄이 최근 글과 같은 틀이면(또는 '그럼/그래서'로 시작하면) 한 번만 다시 씀.
+    check_topic 이면 최근 14일 글과 소재가 겹칠 때도 한 번 다시 씀(재활용 글은 원글 소재를 일부러 쓰므로 끔)."""
     def once(p):
         msg = client.messages.create(model="claude-opus-4-5", max_tokens=700,
                                      messages=[{"role": "user", "content": p}])
         return msg.content[0].text.strip()
+    if check_topic:
+        prompt = prompt + topic_block(recent_posts)
     text = once(prompt)
+    fix = []
     if worn_first_line(text, recent_posts):
         print(f"첫 줄 틀이 최근 글과 겹쳐 다시 씀: {first_line(text)}")
-        text = once(prompt + f"\n\n※ 첫 줄을 '{first_line(text)}'처럼 쓰면 최근 글과 틀이 겹쳐. "
-                    "첫 줄을 완전히 다른 틀로, '그럼/그래서'로 시작하지 말고 다시 써.")
+        fix.append(f"첫 줄을 '{first_line(text)}'처럼 쓰면 최근 글과 틀이 겹쳐. "
+                   "첫 줄을 완전히 다른 틀로, '그럼/그래서'로 시작하지 말고 다시 써.")
+    dup = repeated_topic(client, text, recent_posts) if check_topic else None
+    if dup:
+        print(f"최근 글과 소재가 겹쳐 다시 씀: {first_line(text)} ≈ {dup}")
+        fix.append(f"방금 쓴 글은 최근 글 '{dup}' 과 소재·주장이 겹쳐. 이 소재와 그 숫자는 빼고, 다른 포인트로 다시 써.")
+    if fix:
+        text = once(prompt + "\n\n※ " + "\n※ ".join(fix))
     return text
 
 
@@ -1764,7 +1828,7 @@ def publish_blog_slot(data: dict, today) -> bool:
 # ── 반응 터진 글 재활용 (2026-11-09 사용자 결정: 하루 8개 + 재활용) ─────────────
 # 벤치마크(스레드 1만 명 사례): 반응 좋은 짧은 글을 다른 각도로 계속 다시 써서 같은 주제로 노출을 쌓음.
 # threads_stats.json·daily_threads_stats.json 에서 조회가 최근 중앙값의 3배(최소 40) 넘는 글을 골라
-# 2일 뒤부터, 같은 원글은 4일 간격으로 최대 3번까지 다른 각도로 새로 쓴다(같은 첫 문장·문장 금지).
+# 2일 뒤부터, 같은 원글은 7일 간격으로(12/3 4→7) 최대 3번까지 다른 각도로 새로 쓴다(같은 첫 문장·문장 금지).
 RECYCLE_ANGLES = [
     "그 오해를 하게 되는 흔한 상황 하나를 먼저 보여 주고(지어낸 내 경험담 말고 '보통 이럴 때'), 왜 아닌지 원리 한 가지로",
     "원글의 핵심 원리 하나를 숫자 없이 아주 쉬운 비유 하나로 다시 설명",
@@ -1812,7 +1876,8 @@ def pick_recycle(data: dict) -> dict | None:
         mine = [r for r in done if r.get("id") == p["id"]]
         if len(mine) >= len(RECYCLE_ANGLES):
             continue
-        if mine and max(datetime.fromisoformat(r["at"]) for r in mine) > now - timedelta(days=4):
+        # 2026-12-03: 같은 원글 재활용 간격 4 → 7일(달걀 바구니 소재가 4일 만에 다시 나와 반복 느낌)
+        if mine and max(datetime.fromisoformat(r["at"]) for r in mine) > now - timedelta(days=7):
             continue
         if best is None or p["views"] > best["views"]:
             best = p
@@ -1858,7 +1923,7 @@ def generate_recycle_post(src: dict, src_text: str, recent_posts: list) -> str:
 - URL, "링크", "프로필", "댓글", "블로그", "예전에 올린 글", "지난번 글" 같은 말
 
 본문만 출력해. 다른 말 없이."""
-    text = remove_risky_sentences(remove_link_mentions(generate_fresh(client, prompt, recent_posts)))
+    text = remove_risky_sentences(remove_link_mentions(generate_fresh(client, prompt, recent_posts, check_topic=False)))
     return drop_trailing_question(text)[:490]
 
 
