@@ -902,7 +902,8 @@ def _render_line_chart_svg(labels: list, values: list, unit: str,
 
 
 def _render_donut_chart_svg(labels: list, values: list, unit: str,
-                             cx: int = 460, cy: int = 250, r: int = 190) -> str:
+                             cx: int = 230, cy: int = 250, r: int = 180) -> str:
+    # 2026-12-03: 범례 줄 간격(56px)이 두 줄 글자보다 좁아 겹치고 오른쪽 끝을 넘었음 → 도넛을 왼쪽으로, 줄 간격 92px
     total = sum(values) or 1
     colors = [BRAND_GOLD, "rgba(255,255,255,0.55)", BRAND_GOLD_DIM, "rgba(255,255,255,0.28)"]
 
@@ -925,7 +926,8 @@ def _render_donut_chart_svg(labels: list, values: list, unit: str,
                     transform="rotate({rotate} {cx} {cy})" stroke-linecap="round"/>
         ''')
         start_angle += frac * 360
-        ly = cy - 90 + i * 56
+        n = min(len(labels), 4)
+        ly = cy - (n - 1) * 46 + i * 92
         lx = cx + r + 70
         labels_svg.append(f'''
             <rect x="{lx}" y="{ly-24}" width="26" height="26" rx="6" fill="{colors[i % len(colors)]}"/>
@@ -934,8 +936,8 @@ def _render_donut_chart_svg(labels: list, values: list, unit: str,
         ''')
 
     center_label = f'''
-        <text x="{cx}" y="{cy-8}" text-anchor="middle" font-family="{FONT}" font-size="30" font-weight="600" fill="rgba(255,255,255,0.6)">합계</text>
-        <text x="{cx}" y="{cy+38}" text-anchor="middle" font-family="{FONT}" font-size="44" font-weight="800" fill="#ffffff">{total:g}{unit}</text>
+        <text x="{cx}" y="{cy+4}" text-anchor="middle" font-family="{FONT}" font-size="52" font-weight="800" fill="#ffffff">{max(values[:4]):g}{unit}</text>
+        <text x="{cx}" y="{cy+44}" text-anchor="middle" font-family="{FONT}" font-size="24" font-weight="600" fill="rgba(255,255,255,0.6)">{labels[values[:4].index(max(values[:4]))][:8]}</text>
     '''
 
     return glow + "".join(segs) + center_label + "".join(labels_svg)
