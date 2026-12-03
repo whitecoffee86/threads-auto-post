@@ -261,7 +261,12 @@ def repeated_topic(client, text: str, recent_posts: list) -> str | None:
     return gists[n - 1] if 1 <= n <= len(gists) else None
 
 
-def generate_fresh(client, prompt: str, recent_posts: list, check_topic: bool = True) -> str:
+class TopicRepeat(Exception):
+    """다시 써도 최근 글과 소재가 겹침 — 블로그 슬롯이면 다음 후보 글로 넘어감."""
+
+
+def generate_fresh(client, prompt: str, recent_posts: list, check_topic: bool = True,
+                   strict: bool = False) -> str:
     """생성 후 첫 줄이 최근 글과 같은 틀이면(또는 '그럼/그래서'로 시작하면) 한 번만 다시 씀.
     check_topic 이면 최근 14일 글과 소재가 겹칠 때도 한 번 다시 씀(재활용 글은 원글 소재를 일부러 쓰므로 끔)."""
     def once(p):
@@ -282,6 +287,10 @@ def generate_fresh(client, prompt: str, recent_posts: list, check_topic: bool = 
         fix.append(f"방금 쓴 글은 최근 글 '{dup}' 과 소재·주장이 겹쳐. 이 소재와 그 숫자는 빼고, 다른 포인트로 다시 써.")
     if fix:
         text = once(prompt + "\n\n※ " + "\n※ ".join(fix))
+        if dup and strict:
+            again = repeated_topic(client, text, recent_posts)
+            if again:
+                raise TopicRepeat(f"다시 써도 소재가 겹침: {first_line(text)} ≈ {again}")
     return text
 
 
@@ -451,7 +460,7 @@ def pick_format(recent_posts: list) -> str:
     return nxt
 
 
-def generate_threads_post(post: dict, recent_posts: list, fmt: str) -> str:
+def generate_threads_post(post: dict, recent_posts: list, fmt: str, strict: bool = False) -> str:
     client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
     fmt_name, fmt_rule = POST_FORMATS[fmt]
     shape_name, shape_rule = pick_shape()
@@ -504,7 +513,7 @@ def generate_threads_post(post: dict, recent_posts: list, fmt: str) -> str:
 
 본문만 출력해. 다른 말 없이."""
 
-    text = remove_risky_sentences(remove_link_mentions(generate_fresh(client, prompt, recent_posts)))
+    text = remove_risky_sentences(remove_link_mentions(generate_fresh(client, prompt, recent_posts, strict=strict)))
     if not ask:
         text = drop_trailing_question(text)
     if len(text) > 490:
@@ -1523,12 +1532,12 @@ def _record(data: dict, entry: dict):
     data["recent_posts"] = recent[-RECENT_POSTS_KEEP:]
 
 
-def publish_one(post: dict, data: dict) -> bool:
+def publish_one(post: dict, data: dict, strict: bool = False) -> bool:
     print(f"\n처리 중: {post['title']} [{post.get('category', '')}]")
     try:
         recent = data.get("recent_posts", [])
         fmt = pick_format(recent)
-        threads_text = generate_threads_post(post, recent, fmt)
+        threads_text = generate_threads_post(post, recent, fmt, strict=strict)
         print(f"포맷: {POST_FORMATS[fmt][0]}\n생성된 글:\n{threads_text}\n")
 
         use_image = want_card_image(recent)
@@ -1552,6 +1561,9 @@ def publish_one(post: dict, data: dict) -> bool:
         else:
             print(f"발행 실패: {post['title']}")
         return success
+    except TopicRepeat as e:
+        print(f"{e} — 다음 후보 글로")
+        return False
     except Exception as e:
         print(f"오류: {e}")
         return False
@@ -1810,16 +1822,17 @@ def publish_blog_slot(data: dict, today) -> bool:
     # 2026-10-25: 새 글(RSS)은 인스타 → 다음 날 12시 캐러셀로 어차피 나감. 블로그 카드는 과거 글로 돌려
     # 하루 세 슬롯이 같은 글·같은 소재(10/23~25 유가 3연속)로 겹치지 않게. 과거 글이 없을 때만 새 글.
     avoid = _recent_thread_links(data) | _ig_links(5) | {_norm(p["link"]) for p in rss}
-    cands = blog_source.candidates(set(done) | avoid, {SHORT_TERM_CATEGORY}, k=2, rss=rss)
+    cands = blog_source.candidates(set(done) | avoid, {SHORT_TERM_CATEGORY}, k=3, rss=rss)
     if not cands:
         cands = blog_source.candidates(set(done) | _recent_thread_links(data), {SHORT_TERM_CATEGORY}, k=2, rss=rss)
     if not cands:
         print(f"블로그 글 {blog_source.total_posts()}개를 한 바퀴 다 씀 — 기록 초기화 후 다시 시작")
         data["cycle_published"] = set()
         cands = blog_source.candidates(set(), {SHORT_TERM_CATEGORY}, k=2, rss=rss)
-    for post in cands:
+    for i, post in enumerate(cands):
         print(f"재료: {'과거 글' if post.get('past') else '새 글'} {post['link']}")
-        if publish_one(post, data):
+        # 2026-12-03: 최근 14일 글과 소재가 겹치면 다음 후보로(마지막 후보는 그대로 발행해 슬롯을 비우지 않음)
+        if publish_one(post, data, strict=i < len(cands) - 1):
             data["cycle_published"].add(post["link"])
             return True
     return False
