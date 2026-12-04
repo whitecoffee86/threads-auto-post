@@ -57,7 +57,8 @@
     "https://ideas07576.tistory.com/381",
     "https://ideas07576.tistory.com/397",
     "https://ideas07576.tistory.com/383",
-    "https://ideas07576.tistory.com/384"
+    "https://ideas07576.tistory.com/384",
+    "https://ideas07576.tistory.com/385"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
@@ -519,6 +520,14 @@
       "link": "https://ideas07576.tistory.com/384",
       "title": "신용카드 소득공제 계산 — 연봉 5천, 2천만원 쓰면 신용카드만 18만원, 체크카드 섞으면 37만원",
       "images": "20261203_2048",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-04T20:48:35.118143+09:00",
+      "link": "https://ideas07576.tistory.com/385",
+      "title": "연말정산 결정세액 0원 — 4인 가구 총급여 3,600만원 이하면 연금저축 넣어도 환급 0원",
+      "images": "20261204_2048",
       "cover": "navy",
       "threads_only": true
     }
@@ -1388,6 +1397,14 @@
       "media_id": "18125744563948380",
       "kind": "video",
       "slot": "afternoon"
+    },
+    {
+      "at": "2026-12-04T20:47:13.197570+09:00",
+      "item": "20261204_skit-santa-rally-pass",
+      "title": "산타 랠리 기다리다 계좌만 패스당한 직장인",
+      "media_id": "18234060259330257",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
