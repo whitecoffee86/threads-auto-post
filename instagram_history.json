@@ -1380,6 +1380,14 @@
       "media_id": "18134284897894715",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-04T16:46:12.895455+09:00",
+      "item": "20261204_debt-repay-order",
+      "title": "대출 갚을 돈 생기면 뭐부터 갚지?",
+      "media_id": "18125744563948380",
+      "kind": "video",
+      "slot": "afternoon"
     }
   ]
 }
