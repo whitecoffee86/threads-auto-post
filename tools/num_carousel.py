@@ -21,6 +21,10 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
   flow     : kicker, title, steps[{q(질문 상자), exit{tag(예: 아니오), text, note, color}(선택, 오른쪽으로 빠지는 결론),
              go(다음 질문으로 내려가는 화살표 글자, 예: 예)}], ends[{tag, text, note, color} 2개(마지막 질문의 두 갈래)],
              why(선택) — 예/아니오 순서도(질문이 아래로 이어지고, 갈래마다 결론 상자)
+  grid     : label(선택, 정답 칩), kicker(선택), big, big_size(선택, 기본 130), sub(선택),
+             cells[{n(칸 수), color(coral|green|gold|mute), label, dim(true면 흐리게)}], why(선택)
+             — 100칸 와플 그림(10×10, 한 칸 = 1개). 오른쪽에 칸 수·이름 범례가 붙는다.
+             같은 cells 순서로 두 장을 이어 쓰면 '공개' 효과(앞 장 묶음은 dim)
   takeaway : title, checks[], foot, blog, quokka(선택)
 guess 의 drop 은 from/to 없이 pct 만 줘도 된다(큰 숫자 하나만 보여 줄 때).
 compare·answer 에 tight: true 를 주면 막대 사이 간격을 줄인다(막대가 3개 이상이고 why 가 길 때).
@@ -134,6 +138,17 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .fend .ft i{font-style:normal;font-size:56px}
 .fend .fl b{font-size:50px}
 .flow+.why{font-size:40px}
+.gridrow{display:flex;gap:44px;align-items:center;margin:44px 0 34px}
+.wf{display:grid;grid-template-columns:repeat(10,1fr);gap:9px;width:560px;flex:none}
+.wf i{display:block;aspect-ratio:1;border-radius:11px}
+.dark .wf i.mute,.dark .lg-n.mute{background:rgba(255,246,230,.2)}
+.light .wf i.mute,.light .lg-n.mute{background:rgba(22,33,62,.16)}
+.wf i.dim,.lg.dim{opacity:.3}
+.lgs{display:flex;flex-direction:column;gap:34px;min-width:0}
+.lg{display:flex;flex-direction:column;gap:8px}
+.lg-n{align-self:flex-start;font-size:60px;font-weight:900;line-height:1;padding:12px 22px;border-radius:20px;color:#fff;letter-spacing:-1px}
+.dark .lg-n.mute{color:#fff6e6}.light .lg-n.mute{color:#16213e}
+.lg-t{font-size:36px;font-weight:800;line-height:1.25;word-break:keep-all}
 """
 
 GROW = "<div class='grow'></div>"
@@ -273,6 +288,19 @@ def slide(s, n, total):
         body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"<div class='flow'>{''.join(parts)}</div>{why}{GROW}")
+    elif k == "grid":
+        cl = s.get("cells", [])
+        cells = "".join(f"<i class='{c.get('color', 'mute')}{' dim' if c.get('dim') else ''}'></i>"
+                        for c in cl for _ in range(int(c.get("n", 0))))
+        lgs = "".join(f"<div class='lg{' dim' if c.get('dim') else ''}'><span class='lg-n {c.get('color', 'mute')}'>"
+                      f"{int(c.get('n', 0))}</span><span class='lg-t'>{e(c.get('label'))}</span></div>" for c in cl)
+        lab = f"<span class='label'>{e(s['label'])}</span>" if s.get("label") else ""
+        kick = f"<div class='kicker' style='margin-bottom:18px'>{e(s['kicker'])}</div>" if s.get("kicker") else ""
+        sub = f"<div class='sub' style='margin-top:22px'>{e(s['sub'])}</div>" if s.get("sub") else ""
+        why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.3'></div>{lab}{kick}"
+                f"<div class='big fit' style='font-size:{int(s.get('big_size', 130))}px'>{e(s.get('big'))}</div>{sub}"
+                f"<div class='gridrow'><div class='wf'>{cells}</div><div class='lgs'>{lgs}</div></div>{why}{GROW}")
     elif k == "takeaway":
         checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
