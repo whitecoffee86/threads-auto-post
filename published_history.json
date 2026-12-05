@@ -1,37 +1,28 @@
 {
   "cycle_published": [],
   "short_term_done": [
-    "https://ideas07576.tistory.com/337",
-    "https://ideas07576.tistory.com/222",
-    "https://ideas07576.tistory.com/297",
-    "https://ideas07576.tistory.com/251",
-    "https://ideas07576.tistory.com/355",
+    "https://ideas07576.tistory.com/293",
     "https://ideas07576.tistory.com/224",
+    "https://ideas07576.tistory.com/315",
+    "https://ideas07576.tistory.com/305",
+    "https://ideas07576.tistory.com/284",
+    "https://ideas07576.tistory.com/346",
+    "https://ideas07576.tistory.com/222",
     "https://ideas07576.tistory.com/231",
     "https://ideas07576.tistory.com/339",
-    "https://ideas07576.tistory.com/396",
-    "https://ideas07576.tistory.com/284",
-    "https://ideas07576.tistory.com/219",
-    "https://ideas07576.tistory.com/328",
-    "https://ideas07576.tistory.com/315",
-    "https://ideas07576.tistory.com/293",
-    "https://ideas07576.tistory.com/226",
-    "https://ideas07576.tistory.com/346",
-    "https://ideas07576.tistory.com/221",
     "https://ideas07576.tistory.com/296",
+    "https://ideas07576.tistory.com/328",
     "https://ideas07576.tistory.com/277",
-    "https://ideas07576.tistory.com/305"
+    "https://ideas07576.tistory.com/337",
+    "https://ideas07576.tistory.com/396",
+    "https://ideas07576.tistory.com/219",
+    "https://ideas07576.tistory.com/226",
+    "https://ideas07576.tistory.com/251",
+    "https://ideas07576.tistory.com/355",
+    "https://ideas07576.tistory.com/297",
+    "https://ideas07576.tistory.com/221"
   ],
   "recent_posts": [
-    {
-      "kind": "standalone",
-      "topic": "레버리지",
-      "format": "routine",
-      "text": "레버리지 ETF 장기 보유, 복리가 아니라 복리의 역습이에요.\n\n흔히 2배 레버리지면 장기로 들고 있으면 2배 수익 아니냐고 생각하기 쉬운데, 실제론 그렇게 작동하지 않더라고요. 레버리지 ETF는 '일간' 수익률의 2배를 추종하는 구조라서, 오르내림이 반복되면 원금이 조금씩 깎이는 현상이 생겨요. 예를 들어 하루에 10% 빠졌다가 다음 날 10% 오르면 원래대로 돌아올 것 같지만, 실제론 1% 손실이 남거든요. 레버리지면 이 손실이 더 크게 누적되는 거죠. 그래서 저는 레버리지 ETF를 장기 적립 계좌에는 안 넣고, 단기 분할매매용으로만 씁니다. 8개 계좌로 나눠서 구간별로 사고, 반등하면 구간별로 파는 방식이에요. 들고 가는 게 아니라 구간을 먹고 나오는 도구로 보는 게 맞는 것 같습니다.\n\n#ETF",
-      "linked": false,
-      "image": true,
-      "at": "2026-11-19T09:14+09:00"
-    },
     {
       "kind": "carousel",
       "link": "https://ideas07576.tistory.com/368",
@@ -1158,6 +1149,15 @@
       "linked": false,
       "image": true,
       "at": "2026-12-05T18:14+09:00"
+    },
+    {
+      "kind": "standalone",
+      "topic": "분산 오해",
+      "format": "question",
+      "text": "S&P500이랑 나스닥100 두 개 사면 종목 몇 개나 겹칠까요?\n\n계산해 보면 상위 10개 중 7개가 같다고 해요. 저는 담기 전에 구성 종목부터 열어보는 편이에요. 겹치는 거 확인하고 사세요?\n\n#ETF",
+      "linked": false,
+      "image": true,
+      "at": "2026-12-05T23:14+09:00"
     }
   ],
   "threads_carousels": [
