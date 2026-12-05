@@ -58,7 +58,8 @@
     "https://ideas07576.tistory.com/397",
     "https://ideas07576.tistory.com/383",
     "https://ideas07576.tistory.com/384",
-    "https://ideas07576.tistory.com/385"
+    "https://ideas07576.tistory.com/385",
+    "https://ideas07576.tistory.com/382"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
@@ -528,6 +529,14 @@
       "link": "https://ideas07576.tistory.com/385",
       "title": "연말정산 결정세액 0원 — 4인 가구 총급여 3,600만원 이하면 연금저축 넣어도 환급 0원",
       "images": "20261204_2048",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-05T20:47:36.344972+09:00",
+      "link": "https://ideas07576.tistory.com/382",
+      "title": "국민연금 피부양자 자격 상실 — 월 167만원 넘으면 탈락, 180만원이면 건보료 월 7만 3천원",
+      "images": "20261205_2047",
       "cover": "navy",
       "threads_only": true
     }
@@ -1413,6 +1422,14 @@
       "media_id": "18164544718497625",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-05T20:46:17.069425+09:00",
+      "item": "20261205_skit-boss-stock-tip",
+      "title": "부장님이 내 종목 따라 사겠다는 직장인",
+      "media_id": "18379976530241497",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
