@@ -2,37 +2,27 @@
   "cycle_published": [],
   "short_term_done": [
     "https://ideas07576.tistory.com/293",
-    "https://ideas07576.tistory.com/224",
-    "https://ideas07576.tistory.com/315",
-    "https://ideas07576.tistory.com/305",
-    "https://ideas07576.tistory.com/284",
     "https://ideas07576.tistory.com/346",
-    "https://ideas07576.tistory.com/222",
-    "https://ideas07576.tistory.com/231",
-    "https://ideas07576.tistory.com/339",
-    "https://ideas07576.tistory.com/296",
-    "https://ideas07576.tistory.com/328",
-    "https://ideas07576.tistory.com/277",
-    "https://ideas07576.tistory.com/337",
-    "https://ideas07576.tistory.com/396",
-    "https://ideas07576.tistory.com/219",
     "https://ideas07576.tistory.com/226",
-    "https://ideas07576.tistory.com/251",
-    "https://ideas07576.tistory.com/355",
+    "https://ideas07576.tistory.com/231",
+    "https://ideas07576.tistory.com/328",
+    "https://ideas07576.tistory.com/222",
+    "https://ideas07576.tistory.com/219",
+    "https://ideas07576.tistory.com/296",
+    "https://ideas07576.tistory.com/284",
+    "https://ideas07576.tistory.com/396",
+    "https://ideas07576.tistory.com/315",
     "https://ideas07576.tistory.com/297",
-    "https://ideas07576.tistory.com/221"
+    "https://ideas07576.tistory.com/339",
+    "https://ideas07576.tistory.com/355",
+    "https://ideas07576.tistory.com/305",
+    "https://ideas07576.tistory.com/337",
+    "https://ideas07576.tistory.com/221",
+    "https://ideas07576.tistory.com/224",
+    "https://ideas07576.tistory.com/251",
+    "https://ideas07576.tistory.com/277"
   ],
   "recent_posts": [
-    {
-      "kind": "carousel",
-      "link": "https://ideas07576.tistory.com/368",
-      "format": "question",
-      "text": "1월에 주식 사는 거랑 그냥 평소처럼 사는 거, 어느 쪽이세요?\n\n저는 그냥 평소대로 하는 쪽이에요. 코스피 1월이 30번 중 19번 올랐다길래 예전엔 12월에 적립금 앞당겨 넣은 적도 있거든요. 근데 평균 +3.3%가 1998년이랑 2026년 두 해가 끌어올린 착시라고 해요. 두 해 빼면 +0.9%로 평소랑 비슷하더라고요.\n\n1월 효과 믿고 타이밍 잡아보신 적 있으세요?\n\n#주식",
-      "linked": false,
-      "image": true,
-      "stamp": "20261118_2047",
-      "at": "2026-11-19T12:15+09:00"
-    },
     {
       "kind": "recycle",
       "topic": "재테크",
@@ -1158,6 +1148,15 @@
       "linked": false,
       "image": true,
       "at": "2026-12-05T23:14+09:00"
+    },
+    {
+      "kind": "standalone",
+      "topic": "수수료 오해",
+      "format": "confession",
+      "text": "보수 0.1% 차이가 복리로 쌓이면 커진다는 걸 알고 나서 ETF 고르는 눈이 바뀌었어요.\n\n처음엔 0.1%쯤이야 무시해도 된다고 생각했거든요. 1년 단위로 보면 거의 차이가 안 느껴지니까요. 근데 적립식으로 20년 넘게 굴리면 보수도 복리로 빠지는 구조라서, 나중에 보면 같은 지수 추종인데 잔고가 꽤 벌어져 있더라고요. 비슷한 ETF 두 개 중 고민될 때는 보수부터 비교하는 게 맞습니다.\n\n#ETF",
+      "linked": false,
+      "image": true,
+      "at": "2026-12-06T09:13+09:00"
     }
   ],
   "threads_carousels": [
