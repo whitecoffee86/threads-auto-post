@@ -1855,6 +1855,10 @@ def publish_blog_slot(data: dict, today) -> bool:
     if not cands:
         cands = blog_source.candidates(set(done) | _recent_thread_links(data), {SHORT_TERM_CATEGORY}, k=2, rss=rss)
     if not cands:
+        # 2026-12-06: 티스토리 접속 실패(사이트맵·RSS 0개)를 '한 바퀴 다 씀'으로 오인해 기록 200여 개가 지워짐 → 초기화 금지
+        if blog_source.total_posts() == 0 or not rss:
+            print("블로그 재료를 못 읽음(티스토리 접속 실패) — 사용 기록은 그대로 두고 이번 슬롯은 건너뜀")
+            return False
         print(f"블로그 글 {blog_source.total_posts()}개를 한 바퀴 다 씀 — 기록 초기화 후 다시 시작")
         data["cycle_published"] = set()
         cands = blog_source.candidates(set(), {SHORT_TERM_CATEGORY}, k=2, rss=rss)
