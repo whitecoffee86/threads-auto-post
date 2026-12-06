@@ -378,12 +378,15 @@ STANDALONE_TOPICS = [
 ]
 
 
-def pick_standalone_topic(recent_posts: list) -> tuple:
+def pick_standalone_topic(recent_posts: list, skip: tuple = ()) -> tuple:
     used = [r.get("topic") for r in recent_posts if r.get("kind") == "standalone"]
     for topic in STANDALONE_TOPICS:
+        if topic[0] in skip:
+            continue
         if topic[0] not in used[-len(STANDALONE_TOPICS) + 1:]:
             return topic
-    return STANDALONE_TOPICS[len(used) % len(STANDALONE_TOPICS)]
+    left = [t for t in STANDALONE_TOPICS if t[0] not in skip] or STANDALONE_TOPICS
+    return left[len(used) % len(left)]
 
 
 def should_post_standalone(recent_posts: list) -> bool:
@@ -392,7 +395,7 @@ def should_post_standalone(recent_posts: list) -> bool:
     return len(tail) == STANDALONE_EVERY_N - 1 and all(r.get("kind") != "standalone" for r in tail)
 
 
-def generate_standalone_post(recent_posts: list, fmt: str, topic: tuple) -> str:
+def generate_standalone_post(recent_posts: list, fmt: str, topic: tuple, strict: bool = False) -> str:
     client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
     fmt_name, fmt_rule = POST_FORMATS[fmt]
     shape_name, shape_rule = pick_shape()
@@ -428,7 +431,7 @@ def generate_standalone_post(recent_posts: list, fmt: str, topic: tuple) -> str:
 - URL, "링크", "프로필", "댓글", "블로그" 같은 단어
 
 본문만 출력해. 다른 말 없이."""
-    text = remove_risky_sentences(remove_link_mentions(generate_fresh(client, prompt, recent_posts)))
+    text = remove_risky_sentences(remove_link_mentions(generate_fresh(client, prompt, recent_posts, strict=strict)))
     if not ask:
         text = drop_trailing_question(text)
     return text[:490]
@@ -1620,9 +1623,21 @@ def publish_standalone(data: dict) -> bool:
     try:
         recent = data.get("recent_posts", [])
         fmt = pick_format(recent)
-        topic = pick_standalone_topic(recent)
-        print(f"\n스레드 전용 글: 주제={topic[0]} / 포맷={POST_FORMATS[fmt][0]}")
-        text = generate_standalone_post(recent, fmt, topic)
+        # 2026-12-07 주간 점검: 주제가 정해진 채 다시 쓰면 같은 소재가 그대로 나옴
+        # (12/5 'S&P500·나스닥 겹침', 12/6 '보수 0.1%' — 다시 써도 거의 같은 글, 조회 1~8).
+        # 다시 써도 겹치면 다른 주제로 바꿔 최대 3번 시도, 끝까지 겹치면 블로그 카드로 대신.
+        tried = []
+        text = ""
+        for attempt in range(3):
+            topic = pick_standalone_topic(recent, skip=tuple(tried))
+            tried.append(topic[0])
+            print(f"\n스레드 전용 글: 주제={topic[0]} / 포맷={POST_FORMATS[fmt][0]}")
+            try:
+                text = generate_standalone_post(recent, fmt, topic, strict=True)
+                break
+            except TopicRepeat as e:
+                print(f"{e} → 다른 주제로")
+                text = ""
         print(f"생성된 글:\n{text}\n")
         if not text:
             return False
