@@ -59,17 +59,11 @@
     "https://ideas07576.tistory.com/383",
     "https://ideas07576.tistory.com/384",
     "https://ideas07576.tistory.com/385",
-    "https://ideas07576.tistory.com/382"
+    "https://ideas07576.tistory.com/382",
+    "https://ideas07576.tistory.com/387"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-09T17:02:00+09:00",
-      "link": "https://ideas07576.tistory.com/320",
-      "title": "SGOV 1억 월 배당금 얼마 (수동 업로드)",
-      "media_id": null,
-      "images": null
-    },
     {
       "at": "2026-10-09T21:14:00.830345+09:00",
       "link": "https://ideas07576.tistory.com/280",
@@ -537,6 +531,14 @@
       "link": "https://ideas07576.tistory.com/382",
       "title": "국민연금 피부양자 자격 상실 — 월 167만원 넘으면 탈락, 180만원이면 건보료 월 7만 3천원",
       "images": "20261205_2047",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-06T20:48:04.263740+09:00",
+      "link": "https://ideas07576.tistory.com/387",
+      "title": "월세 세액공제 계산 — 월세 50만원이면 연 112만원, 연봉 3천은 53만원만 돌려받는다",
+      "images": "20261206_2047",
       "cover": "navy",
       "threads_only": true
     }
@@ -1438,6 +1440,14 @@
       "media_id": "17916883356565219",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-06T20:46:38.297986+09:00",
+      "item": "20261206_skit-yearend-tax-minus",
+      "title": "연말정산 미리보기에서 '추가 납부' 뜬 직장인",
+      "media_id": "18004214460093688",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
