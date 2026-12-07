@@ -60,17 +60,11 @@
     "https://ideas07576.tistory.com/384",
     "https://ideas07576.tistory.com/385",
     "https://ideas07576.tistory.com/382",
-    "https://ideas07576.tistory.com/387"
+    "https://ideas07576.tistory.com/387",
+    "https://ideas07576.tistory.com/388"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-09T21:14:00.830345+09:00",
-      "link": "https://ideas07576.tistory.com/280",
-      "title": "대출 상환 vs 투자 비율 (월 100만원 10년 시뮬레이션)",
-      "media_id": "18148153405560567",
-      "images": "20261009_2113"
-    },
     {
       "at": "2026-10-09T22:02:28.924964+09:00",
       "link": "https://ideas07576.tistory.com/280",
@@ -539,6 +533,14 @@
       "link": "https://ideas07576.tistory.com/387",
       "title": "월세 세액공제 계산 — 월세 50만원이면 연 112만원, 연봉 3천은 53만원만 돌려받는다",
       "images": "20261206_2047",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-07T20:47:54.840098+09:00",
+      "link": "https://ideas07576.tistory.com/388",
+      "title": "의료비 세액공제 계산 — 의료비 300만원이면 24만 8천원, 맞벌이는 연봉 낮은 쪽이 15만원 더",
+      "images": "20261207_2047",
       "cover": "navy",
       "threads_only": true
     }
@@ -1464,6 +1466,14 @@
       "media_id": "17895135372619839",
       "kind": "video",
       "slot": "afternoon"
+    },
+    {
+      "at": "2026-12-07T20:46:33.490338+09:00",
+      "item": "20261207_skit-bp-checkup-alert",
+      "title": "건강검진 혈압 재는데 주식 알림 온 직장인",
+      "media_id": "18203060917387662",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
