@@ -25,6 +25,9 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
              cells[{n(칸 수), color(coral|green|gold|mute), label, dim(true면 흐리게)}], why(선택)
              — 100칸 와플 그림(10×10, 한 칸 = 1개). 오른쪽에 칸 수·이름 범례가 붙는다.
              같은 cells 순서로 두 장을 이어 쓰면 '공개' 효과(앞 장 묶음은 dim)
+  diverge  : kicker, title, title_size(선택), rows[{label, tag, value(글자), v(숫자, 음수 가능)}], why(선택)
+             — 0을 가운데 세로선으로 두고 플러스는 오른쪽(초록)·마이너스는 왼쪽(코랄)으로 뻗는 막대(예: 해마다 갈린
+             1년 수익률). 길이는 실제 값에 비례(음수 쪽 폭은 가장 큰 손실에 맞춤), 값 글자는 0선 오른쪽에 붙는다.
   takeaway : title, checks[], foot, blog, quokka(선택)
 guess 의 drop 은 from/to 없이 pct 만 줘도 된다(큰 숫자 하나만 보여 줄 때).
 compare·answer 에 tight: true 를 주면 막대 사이 간격을 줄인다(막대가 3개 이상이고 why 가 길 때).
@@ -149,6 +152,20 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .lg-n{align-self:flex-start;font-size:60px;font-weight:900;line-height:1;padding:12px 22px;border-radius:20px;color:#fff;letter-spacing:-1px}
 .dark .lg-n.mute{color:#fff6e6}.light .lg-n.mute{color:#16213e}
 .lg-t{font-size:36px;font-weight:800;line-height:1.25;word-break:keep-all}
+.dv{display:flex;flex-direction:column;gap:10px;margin:22px 0 30px}
+.dvr{display:grid;grid-template-columns:250px 1fr;align-items:center;min-height:82px}
+.dvl{font-size:44px;font-weight:900;line-height:1.05;white-space:nowrap}
+.dvl small{display:block;font-size:29px;font-weight:800;margin-top:8px}
+.dark .dvl small{color:#ffc93c}.light .dvl small{color:#ff5e5b}
+.dvt{position:relative;height:82px}
+.dvz{position:absolute;top:-10px;bottom:-10px;width:5px;margin-left:-2px;border-radius:3px}
+.dark .dvz{background:rgba(255,246,230,.55)}.light .dvz{background:rgba(22,33,62,.45)}
+.dvb{position:absolute;top:13px;height:56px;border-radius:14px}
+.dvv{position:absolute;top:0;height:82px;display:flex;align-items:center;font-size:44px;font-weight:900;white-space:nowrap}
+.dark .dvv.neg{color:#ff8a87}.light .dvv.neg{color:#e5413e}
+.dvh{display:grid;grid-template-columns:250px 1fr;font-size:30px;font-weight:800;opacity:.7}
+.dvh div{position:relative;height:36px}
+.dvh span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 """
 
 GROW = "<div class='grow'></div>"
@@ -156,7 +173,8 @@ GROW = "<div class='grow'></div>"
 FIT_JS = """
 document.querySelectorAll('.fit').forEach(el=>{
   let s=parseFloat(getComputedStyle(el).fontSize);
-  const max=el.parentElement.clientWidth - (el.dataset.pad?parseFloat(el.dataset.pad):0);
+  const ps=getComputedStyle(el.parentElement);
+  const max=el.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight) - (el.dataset.pad?parseFloat(el.dataset.pad):0);
   while(el.scrollWidth>max && s>40){s-=4;el.style.fontSize=s+'px'}
 });
 """
@@ -301,6 +319,33 @@ def slide(s, n, total):
         body = (f"<div class='grow' style='flex:.3'></div>{lab}{kick}"
                 f"<div class='big fit' style='font-size:{int(s.get('big_size', 130))}px'>{e(s.get('big'))}</div>{sub}"
                 f"<div class='gridrow'><div class='wf'>{cells}</div><div class='lgs'>{lgs}</div></div>{why}{GROW}")
+    elif k == "diverge":
+        rows = s.get("rows", [])
+        vals = [float(r.get("v", 0)) for r in rows] or [0]
+        neg = max(0.0, -min(vals))
+        pos = max(0.0, max(vals))
+        rng = (neg + pos) or 1
+        room = int(s.get("room", 230))  # 값 글자 자리(px)
+        z = neg / rng
+
+        def at(f):
+            return f"calc((100% - {room}px) * {f:.4f})"
+        out = []
+        for r in rows:
+            v = float(r.get("v", 0))
+            if v >= 0:
+                bar = f"<div class='dvb green' style='left:{at(z)};width:{at(v / rng)}'></div>"
+                txt = f"<div class='dvv' style='left:calc({at(z + v / rng)} + 16px)'>{e(r.get('value'))}</div>"
+            else:
+                bar = f"<div class='dvb coral' style='left:{at(z + v / rng)};width:{at(-v / rng)}'></div>"
+                txt = f"<div class='dvv neg' style='left:calc({at(z)} + 18px)'>{e(r.get('value'))}</div>"
+            out.append(f"<div class='dvr'><div class='dvl'>{e(r.get('label'))}<small>{e(r.get('tag'))}</small></div>"
+                       f"<div class='dvt'><div class='dvz' style='left:{at(z)}'></div>{bar}{txt}</div></div>")
+        head = (f"<div class='dvh'><i></i><div><span style='left:{at(z)}'>0</span></div></div>")
+        why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
+                f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
+                f"<div class='dv'>{head}{''.join(out)}</div>{why}{GROW}")
     elif k == "takeaway":
         checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
