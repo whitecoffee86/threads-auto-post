@@ -67,6 +67,23 @@ FORCE_KIND        = os.environ.get("THREADS_FORCE_KIND", "").strip()
 # ─────────────────────────────────────────────────
 
 KST = timezone(timedelta(hours=9))
+# ── Claude 호출 (2026-12-08 claude-opus-4-5 → claude-opus-5-5) ─────────────
+# opus-4-5 는 2027-01-22 지원 종료 예정(실행 로그 경고). opus-5-5 는 생각(thinking)이 항상 켜져 있어서
+# ① 응답 맨 앞에 thinking 블록이 올 수 있음 → text 블록만 모아 씀 ② max_tokens 가 생각+답을 함께 세므로 넉넉히
+# ③ effort 로 생각 깊이 조절(분류·짧은 판정은 low). output_config 는 SDK 버전과 무관하게 extra_body 로 보냄.
+MODEL = "claude-opus-5-5"
+
+
+def claude_text(prompt: str, max_tokens: int = 8000, effort: str = "medium", client=None) -> str:
+    client = client or anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+    msg = client.messages.create(model=MODEL, max_tokens=max_tokens,
+                                 messages=[{"role": "user", "content": prompt}],
+                                 extra_body={"output_config": {"effort": effort}})
+    text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
+    if not text:
+        raise RuntimeError(f"Claude 응답에 글이 없음(stop_reason={getattr(msg, 'stop_reason', '?')})")
+    return text
+
 
 
 RECENT_POSTS_KEEP = 120  # 반복 방지용으로 기억할 최근 발행문 개수
@@ -259,9 +276,7 @@ def repeated_topic(client, text: str, recent_posts: list) -> str | None:
          "(같은 오해를 같은 이유로 반박, 같은 핵심 숫자·사례 재사용, 같은 비유면 같음. 넓은 주제(ETF, 연금)만 같은 건 다름) "
          "같으면 그 번호 하나만, 아니면 0 만 출력.")
     try:
-        msg = client.messages.create(model="claude-opus-4-5", max_tokens=10,
-                                     messages=[{"role": "user", "content": q}])
-        m = re.search(r"\d+", msg.content[0].text)
+        m = re.search(r"\d+", claude_text(q, max_tokens=2000, effort="low", client=client))
         n = int(m.group()) if m else 0
     except Exception as e:
         print(f"소재 반복 판정 실패(그대로 진행): {e}")
@@ -278,9 +293,7 @@ def generate_fresh(client, prompt: str, recent_posts: list, check_topic: bool = 
     """생성 후 첫 줄이 최근 글과 같은 틀이면(또는 '그럼/그래서'로 시작하면) 한 번만 다시 씀.
     check_topic 이면 최근 14일 글과 소재가 겹칠 때도 한 번 다시 씀(재활용 글은 원글 소재를 일부러 쓰므로 끔)."""
     def once(p):
-        msg = client.messages.create(model="claude-opus-4-5", max_tokens=700,
-                                     messages=[{"role": "user", "content": p}])
-        return msg.content[0].text.strip()
+        return claude_text(p, max_tokens=8000, effort="medium", client=client)
     if check_topic:
         prompt = prompt + topic_block(recent_posts)
     text = once(prompt)
@@ -583,12 +596,7 @@ def generate_card_hook(post: dict) -> str:
 
 문구만 출력해줘. 다른 말 없이."""
 
-    msg = client.messages.create(
-        model="claude-opus-4-5",
-        max_tokens=100,
-        messages=[{"role": "user", "content": prompt}]
-    )
-    hook = msg.content[0].text.strip().strip('"').strip("'")
+    hook = claude_text(prompt, max_tokens=3000, effort="low", client=client).strip('"').strip("'")
     if len(hook) > 40:
         hook = hook[:40]
     return hook
@@ -678,12 +686,7 @@ def extract_visual_content(post: dict, threads_text: str = "") -> dict | None:
 아래 JSON 형식으로만 답해. 다른 설명 없이 JSON만 출력."""
 
     try:
-        msg = client.messages.create(
-            model="claude-opus-4-5",
-            max_tokens=600,
-            messages=[{"role": "user", "content": prompt}]
-        )
-        raw = msg.content[0].text.strip()
+        raw = claude_text(prompt, max_tokens=6000, effort="medium", client=client)
         # 코드블록으로 감싸져 오는 경우 방어
         if raw.startswith("```"):
             raw = raw.strip("`")

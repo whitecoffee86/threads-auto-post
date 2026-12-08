@@ -45,7 +45,23 @@ IMAGES_ROOT = Path("ig_images")
 REPO = "whitecoffee86/threads-auto-post"
 BRANCH = "main"
 GRAPH = "https://graph.instagram.com"
-MODEL = "claude-opus-4-5"
+MODEL = "claude-opus-5-5"  # 2026-12-08 opus-4-5 → opus-5-5 (아래 claude_text 참고)
+# ── Claude 호출 (2026-12-08 claude-opus-4-5 → claude-opus-5-5) ─────────────
+# opus-4-5 는 2027-01-22 지원 종료 예정(실행 로그 경고). opus-5-5 는 생각(thinking)이 항상 켜져 있어서
+# ① 응답 맨 앞에 thinking 블록이 올 수 있음 → text 블록만 모아 씀 ② max_tokens 가 생각+답을 함께 세므로 넉넉히
+# ③ effort 로 생각 깊이 조절(분류·짧은 판정은 low). output_config 는 SDK 버전과 무관하게 extra_body 로 보냄.
+
+
+def claude_text(prompt: str, max_tokens: int = 8000, effort: str = "medium", client=None) -> str:
+    client = client or anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+    msg = client.messages.create(model=MODEL, max_tokens=max_tokens,
+                                 messages=[{"role": "user", "content": prompt}],
+                                 extra_body={"output_config": {"effort": effort}})
+    text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
+    if not text:
+        raise RuntimeError(f"Claude 응답에 글이 없음(stop_reason={getattr(msg, 'stop_reason', '?')})")
+    return text
+
 try:  # 자율 운영 설정 (growth_config.json — 매주 성과를 보고 조정됨)
     _CFG = json.loads(Path("growth_config.json").read_text(encoding="utf-8")).get("instagram", {})
 except Exception:
@@ -168,10 +184,8 @@ def pick_post(h: dict) -> dict | None:
         return cands[0] if cands else None
     try:  # 초보 독자에게 가장 가까운 글을 고른다
         items = "\n".join(f"{i + 1}. [{p['category']}] {p['title']}" for i, p in enumerate(cands))
-        msg = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY).messages.create(
-            model=MODEL, max_tokens=10,
-            messages=[{"role": "user", "content": PICK_PROMPT.replace("{reader}", READER).replace("{items}", items)}])
-        k = int(re.search(r"\d+", msg.content[0].text).group()) - 1
+        ans = claude_text(PICK_PROMPT.replace("{reader}", READER).replace("{items}", items), max_tokens=2000, effort="low")
+        k = int(re.search(r"\d+", ans).group()) - 1
         if 0 <= k < len(cands):
             return cands[k]
     except Exception as e:
@@ -308,8 +322,7 @@ def review_spec(spec: dict, body: str) -> dict:
     client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
     prompt = REVIEW_PROMPT.replace("{reader}", READER).replace("{body}", body[:9000]).replace("{spec}", json.dumps(spec, ensure_ascii=False, indent=1))
     try:
-        msg = client.messages.create(model=MODEL, max_tokens=5000, messages=[{"role": "user", "content": prompt}])
-        raw = msg.content[0].text.strip()
+        raw = claude_text(prompt, max_tokens=16000, effort="medium", client=client)
         fixed = json.loads(raw[raw.find("{"): raw.rfind("}") + 1])
         assert fixed["cover"] and len(fixed["slides"]) >= 3 and fixed["closing"] and fixed["caption"]
         fixed["slides"] = fixed["slides"][:6]
@@ -325,8 +338,7 @@ def build_spec(title: str, category: str, body: str) -> dict:
     prompt = PROMPT.replace("{reader}", READER).replace("{title}", title).replace("{category}", category or "직장인 투자").replace("{body}", body).replace("{quokkas}", ", ".join(f"{k}={v}" for k, v in QUOKKA.items()))
     last_err = None
     for _ in range(2):
-        msg = client.messages.create(model=MODEL, max_tokens=4000, messages=[{"role": "user", "content": prompt}])
-        raw = msg.content[0].text.strip()
+        raw = claude_text(prompt, max_tokens=16000, effort="medium", client=client)
         raw = re.sub(r"^```(json)?|```$", "", raw).strip()
         try:
             spec = json.loads(raw[raw.find("{"): raw.rfind("}") + 1])
@@ -642,10 +654,8 @@ def hook_text_for(carousel: dict) -> str:
         return hook
     try:
         meta = {"title": carousel.get("title"), "caption": (carousel.get("caption") or "")[:400]}
-        msg = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY).messages.create(
-            model=MODEL, max_tokens=200, messages=[{"role": "user", "content": HOOK_PROMPT
-                .replace("{reader}", READER).replace("{meta}", json.dumps(meta, ensure_ascii=False))}])
-        hook = msg.content[0].text.strip().splitlines()[0].strip().strip('"')
+        hook = claude_text(HOOK_PROMPT.replace("{reader}", READER).replace("{meta}", json.dumps(meta, ensure_ascii=False)),
+                           max_tokens=3000, effort="low").splitlines()[0].strip().strip('"')
     except Exception as e:
         print(f"훅 문구 생성 실패: {e}")
         return ""
@@ -839,10 +849,8 @@ def choose_reel(items: list[Path], done: set, slot: str | None, today) -> tuple[
 
 def reel_caption(meta: dict) -> str:
     try:
-        msg = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY).messages.create(
-            model=MODEL, max_tokens=600, messages=[{"role": "user", "content": REEL_CAPTION_PROMPT
-                .replace("{reader}", READER).replace("{meta}", json.dumps(meta, ensure_ascii=False))}])
-        cap = msg.content[0].text.strip()
+        cap = claude_text(REEL_CAPTION_PROMPT.replace("{reader}", READER).replace("{meta}", json.dumps(meta, ensure_ascii=False)),
+                          max_tokens=6000, effort="medium")
     except Exception as e:
         print(f"릴스 캡션 생성 실패(제목 사용): {e}")
         cap = meta.get("title", "")
