@@ -61,17 +61,11 @@
     "https://ideas07576.tistory.com/385",
     "https://ideas07576.tistory.com/382",
     "https://ideas07576.tistory.com/387",
-    "https://ideas07576.tistory.com/388"
+    "https://ideas07576.tistory.com/388",
+    "https://ideas07576.tistory.com/389"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-09T22:02:28.924964+09:00",
-      "link": "https://ideas07576.tistory.com/280",
-      "title": "대출 상환 vs 투자 비율 (월 100만원 10년 시뮬레이션)",
-      "media_id": "18000226079812059",
-      "images": "20261009_2201"
-    },
     {
       "at": "2026-10-10T21:02:30.691753+09:00",
       "link": "https://ideas07576.tistory.com/279",
@@ -541,6 +535,14 @@
       "link": "https://ideas07576.tistory.com/388",
       "title": "의료비 세액공제 계산 — 의료비 300만원이면 24만 8천원, 맞벌이는 연봉 낮은 쪽이 15만원 더",
       "images": "20261207_2047",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-08T20:48:00.069288+09:00",
+      "link": "https://ideas07576.tistory.com/389",
+      "title": "주택청약 소득공제 — 월 25만원 넣으면 연 19만 8천원, 연봉 3천은 10만원에 그친다",
+      "images": "20261208_2047",
       "cover": "navy",
       "threads_only": true
     }
@@ -1490,6 +1492,14 @@
       "media_id": "18141768148632602",
       "kind": "video",
       "slot": "afternoon"
+    },
+    {
+      "at": "2026-12-08T20:46:16.424869+09:00",
+      "item": "20261208_skit-ipo-one-share",
+      "title": "영끌 공모주 청약했는데 1주 받은 직장인",
+      "media_id": "18106531925644798",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
