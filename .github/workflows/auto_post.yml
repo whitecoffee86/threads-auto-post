@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       force_kind:
-        description: '슬롯 종류 강제 (비우면 시각으로 결정): carousel / blog / video / standalone'
+        description: '슬롯 종류 강제 (비우면 시각으로 결정): carousel / blog / video / standalone / recycle / diary'
         required: false
         default: ''
 

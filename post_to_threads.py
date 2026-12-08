@@ -50,15 +50,19 @@ LINK_EVERY_N = int(_CFG.get("link_every_n", 5))
 
 # 블로그 글과 무관한 스레드 전용 글(일상·질문) 비율: N개 중 1개
 STANDALONE_EVERY_N = int(_CFG.get("standalone_every_n", 3))
-# 블로그 기반 글의 카드 이미지: "always" / "alternate"(텍스트만인 글과 번갈아, A/B 비교용) / "never"
-CARD_IMAGE_MODE = _CFG.get("card_image", "alternate")
+# 블로그 기반 글의 카드 이미지: "needed"(정보가 더해질 때만) / "always" / "alternate"(텍스트만인 글과 번갈아, A/B 비교용) / "never"
+# 2026-12-08 사용자: "쓰잘데기 없는 그림 한 장은 빼고 꼭 필요할 때만, 캐러셀은 필요시 유지"
+# → "needed": 후킹 문구 카드·숫자 하나 카드는 안 붙이고, 본문이 말하는 비교 3개 이상(막대·추이·구성비)·
+#   비교표·단계일 때만 카드. 스레드 전용 글·재활용 글·매매 일기는 이미지 없음. 12시 캐러셀 슬롯은 그대로.
+CARD_IMAGE_MODE = _CFG.get("card_image", "needed")
+INFO_CARD_TYPES = ("bar", "line", "donut", "table", "process")  # "needed" 에서 붙여도 되는 카드
 
 ANTHROPIC_API_KEY = os.environ["ANTHROPIC_API_KEY"]
 THREADS_USER_ID   = os.environ["THREADS_USER_ID"]
 THREADS_TOKEN     = os.environ["THREADS_ACCESS_TOKEN"]
 # 테스트: 컨테이너 생성·처리까지만 하고 게시·기록은 안 함 (auto_post.yml 수동 실행 dry_run)
 DRY_RUN           = os.environ.get("THREADS_DRY_RUN") == "1"
-# 테스트: 지금 시각과 무관하게 이 슬롯 종류로 실행 (carousel/blog/video/standalone/recycle)
+# 테스트: 지금 시각과 무관하게 이 슬롯 종류로 실행 (carousel/blog/video/standalone/recycle/diary)
 FORCE_KIND        = os.environ.get("THREADS_FORCE_KIND", "").strip()
 # ─────────────────────────────────────────────────
 
@@ -79,9 +83,10 @@ def load_data() -> dict:
                 "threads_carousels": data.get("threads_carousels", []),  # 스레드에 올린 인스타 장표 묶음(stamp)
                 "threads_videos": data.get("threads_videos", []),        # 스레드에 올린 영상 id
                 "recycled": data.get("recycled", []),                    # 재활용한 원글 [{id, at}]
+                "diaries_done": data.get("diaries_done", []),            # 스레드에 쓴 네이버 매매일지 링크
             }
     return {"cycle_published": set(), "short_term_done": set(), "recent_posts": [],
-            "threads_carousels": [], "threads_videos": [], "recycled": []}
+            "threads_carousels": [], "threads_videos": [], "recycled": [], "diaries_done": []}
 
 
 def save_data(data: dict):
@@ -93,6 +98,7 @@ def save_data(data: dict):
             "threads_carousels": data.get("threads_carousels", [])[-60:],
             "threads_videos": data.get("threads_videos", [])[-60:],
             "recycled": data.get("recycled", [])[-100:],
+            "diaries_done": data.get("diaries_done", [])[-60:],
         }, f, ensure_ascii=False, indent=2)
 
 
@@ -126,7 +132,11 @@ VOICE_RULES = (
     "- 30대 남자 직장인이 차분하게 말하듯 담백하게. '~답니다', 물결(~), 느낌표 연발, 애교·과한 감탄, "
     "'감사합니다'·'좋은 하루 되세요' 같은 인사 멘트, 홍보·광고 톤 금지\n"
     "- 문장 끝이 '~요'로만 똑같이 이어지지 않게 '~거든요', '~더라고요', '~죠', '~습니다'를 자연스럽게 섞을 것\n"
-    "- 아래 '이미 올린 글'이 반말로 쓰여 있어도 그건 예전 말투라서 따라 하지 말 것"
+    "- 아래 '이미 올린 글'이 반말로 쓰여 있어도 그건 예전 말투라서 따라 하지 말 것\n"
+    # 2026-12-08 사용자: "정보형 글은 그냥 담백하게 줄 수 있는 거 아닌가? 가르치듯이 말고"
+    "- 가르치는 말투 금지: 강의·훈계처럼 들리는 '꼭', '반드시', '알아두세요', '기억하세요', '주의하세요', "
+    "'~하셔야 해요', '~하는 게 좋아요', '~해 보세요', '여러분', '초보라면' 같은 표현을 쓰지 말 것. "
+    "아는 사람이 슬쩍 알려 주듯 사실과 숫자를 그대로 말하고, 필요하면 마지막에 '저는 ~해요' 한 줄만"
 )
 
 EXPERIENCE_RULE = (
@@ -153,13 +163,13 @@ def pick_shape() -> tuple:
     return name, rule
 
 
-def ending_rule(ask: bool) -> str:
-    if ask:
-        return ("- 마지막 줄은 3초 안에 답할 수 있는 질문 한 문장을 공손하게 "
-                "(예: '환헤지 붙은 거랑 안 붙은 거, 어느 쪽 사세요?', '손절 기준 정해두셨어요?'). "
-                "'여러분은 어떠세요?' 같은 막연한 질문 금지")
-    return ("- 질문으로 끝내지 말 것 ('~하세요?', '어떠세요?', '~하시나요?' 같은 문장 금지). "
-            "마지막 문장은 핵심 결론 한 줄이나 읽는 사람이 바로 확인해볼 포인트 한 줄로, 직전 글들과 다른 방식으로 자연스럽게 끝낼 것. "
+def ending_rule(ask: bool = False) -> str:
+    # 2026-12-08 사용자와 함께: 답글을 받으려고 일부러 넣는 끝 질문은 모든 글에서 뺌.
+    # 요즘 스레드는 소통 장치보다 자기고백·일기처럼 '그냥 내 얘기'가 읽힌다는 판단 — ask 인자는 호환용으로만 남김.
+    return ("- 질문으로 끝내지 말 것 ('~하세요?', '어떠세요?', '~하시나요?', '여러분은요?' 같은 문장 금지). "
+            "독자에게 답을 청하거나 생각을 묻는 문장도 본문 어디에도 넣지 말 것. "
+            "마지막 문장은 핵심 사실 한 줄이나 내 방식 한 줄로 담백하게 끝내고, 교훈·다짐·당부로 마무리하지 말 것. "
+            "직전 글들과 다른 방식으로 자연스럽게 끝낼 것. "
             "'저는 ~해요'로 끝낼 거면 위에 적힌 실제 방식(8개 계좌 분할매매, ETF 적립식)만 쓰고, 새 계획·습관을 지어내지 말 것")
 
 
@@ -170,8 +180,6 @@ def ending_rule(ask: bool) -> str:
 FIRST_LINE_STYLES = {
     "opinion": ["'~라고들 하는데, 실제로는 반대예요'", "'~는 생각보다 위험해요'", "'~해도 괜찮다는 건 오해예요'",
                 "'~는 맞는 말인데 순서가 틀렸어요'", "흔히 듣는 말을 따옴표로 그대로 인용한 한 줄(다음 줄에서 뒤집기)"],
-    "question": ["'A랑 B 중에 어느 쪽이세요?'", "'~할 때 딱 하나만 확인한다면 뭘 보세요?'", "'~ 기준 정해두셨어요?'",
-                 "숫자를 맞혀 보게 하는 질문('~하면 얼마 남을까요?')"],
     "confession": ["'예전엔 ~인 줄 알았어요'", "'~라고 생각했던 게 제일 큰 착각이었어요'",
                    "'처음 ~ 볼 때 제일 헷갈렸던 건 ~예요'", "'~를 알고 나서 ~ 보는 눈이 바뀌었어요'"],
     "number": ["숫자를 문장 맨 앞에('~원, ~하면 이만큼 차이 나요')", "'~하면 ~원이에요'", "숫자 두 개 비교('~는 ~, ~는 ~')"],
@@ -310,18 +318,14 @@ def drop_trailing_question(text: str) -> str:
 
 
 # 스레드 전용 포맷 — 발행할 때마다 돌아가며 사용 (같은 틀의 글이 연달아 나가지 않게)
-# 끝 질문은 question 포맷에서만 (format_order 5칸 중 1칸 → 대략 5개 중 1개)
+# 2026-12-08 사용자와 함께: question(질문형) 포맷 삭제 — 답글을 받으려고 일부러 묻는 글은 쓰지 않음.
+# 여기서 지운 포맷은 growth_config format_order 에 다시 넣어도 걸러짐(FORMAT_ORDER).
 POST_FORMATS = {
     "opinion": (
         "통념 뒤집기형",
-        "첫 줄에 초보들이 흔히 믿는 말을 던지고 바로 뒤집기(예: '레버리지 ETF 오래 들고 있으면 복리로 불어난다고요? 오히려 반대예요'). "
+        "첫 줄에 초보들이 흔히 믿는 말을 평서문으로 꺼내고 바로 뒤집기(예: '레버리지 ETF를 오래 들면 복리로 불어난다는 말, 실제로는 반대예요'). "
         "왜 반대인지 구조적인 이유·원문 사실로 쉽게(지어낸 경험담 말고 원리로). "
         "첫 줄 표현은 아래 '이번 첫 줄 틀'을 따르고 직전 글들과 겹치지 않게.",
-    ),
-    "question": (
-        "질문형",
-        "첫 줄부터 독자가 바로 답하고 싶어지는 질문(표현은 아래 '이번 첫 줄 틀'). 내 선택과 이유를 밝히고, "
-        "독자의 선택을 묻는 한 문장으로 마무리.",
     ),
     "confession": (
         "생각이 바뀐 것형",
@@ -330,8 +334,8 @@ POST_FORMATS = {
     ),
     "number": (
         "숫자 하나형",
-        "글에 실제로 나오는 숫자 하나를 첫 줄에 크게(예: '3년 방치하면 800만원 차이예요'). 그 숫자가 왜 중요한지 "
-        "내 생각. 숫자는 절대 지어내지 말고 글에 없으면 의견형처럼 쓸 것.",
+        "글에 실제로 나오는 숫자 하나를 첫 줄에 그대로(예: '3년 방치하면 800만원 차이예요'). 그 숫자가 어떻게 나오는지 "
+        "사실로 한두 문장, 필요하면 내 방식 한 줄. 숫자는 절대 지어내지 말고 글에 없으면 의견형처럼 쓸 것.",
     ),
     "routine": (
         "내 방식형",
@@ -340,7 +344,7 @@ POST_FORMATS = {
     ),
 }
 FORMAT_ORDER = [f for f in _CFG.get("format_order", []) if f in POST_FORMATS] or \
-    ["opinion", "question", "confession", "number", "routine"]
+    ["opinion", "number", "routine", "confession"]
 
 # 투자 콘텐츠에서 나오면 안 되는 표현 (자본시장법·광고 리스크)
 RISKY_FINANCE_WORDS = ("수익 보장", "원금 보장", "무조건 오", "무조건 수익", "100% 수익", "매수 추천", "사세요", "꼭 사", "리딩")
@@ -365,7 +369,6 @@ STANDALONE_TOPICS = [
     ("직장인 vs 전업", "직장인이라서 오히려 유리한 투자 방식"),
     ("시장 소음", "뉴스·유튜브 전망을 얼마나 믿는지"),
     ("목표", "투자로 이루고 싶은 현실적인 목표와 숫자보다 중요한 것"),
-    ("질문", "팔로워에게 묻고 싶은 투자 습관 질문 하나 (예: 손절 기준 있는지)"),
     # 2026-11-09: '…라고? 반대임' 통념 뒤집기 글(레버리지 장기 보유)이 809 조회 → 초보가 흔히 믿는 말 소재 추가
     ("배당 오해", "배당 많이 주는 ETF가 무조건 좋은 거라는 생각"),
     ("물타기 오해", "떨어질 때 물타면 평단이 낮아져서 무조건 유리하다는 생각"),
@@ -399,7 +402,6 @@ def generate_standalone_post(recent_posts: list, fmt: str, topic: tuple, strict:
     client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
     fmt_name, fmt_rule = POST_FORMATS[fmt]
     shape_name, shape_rule = pick_shape()
-    ask = fmt == "question" or topic[0] == "질문"
     latest = "\n---\n".join(r["text"] for r in recent_posts[-6:])
     prompt = f"""{PERSONA}
 오늘은 블로그 글 없이, 스레드에만 올리는 짧은 글을 써줘.
@@ -417,10 +419,10 @@ def generate_standalone_post(recent_posts: list, fmt: str, topic: tuple, strict:
 
 [작성 규칙]
 {VOICE_RULES}
-- 첫 줄은 30자 안팎의 후킹 문장, 그 뒤 줄바꿈. 독자가 겪어봤을 상황이나 흔한 생각을 던질 것 (예: '~샀는데 왜 마이너스일까요?', '~부터 해야 하는 거 아닌가요?'). '~고민해봤는데', '~정리', '~비교' 같은 분석·설명형 시작 금지
+- 첫 줄은 30자 안팎 한 문장, 그 뒤 줄바꿈. 이 글의 핵심 사실·숫자·주장을 첫 줄에 바로 말할 것. '~일까요?', '~아닌가요?' 같은 질문형 첫 줄 금지. '~고민해봤는데', '~정리', '~비교' 같은 분석·설명형 시작 금지
 - 같은 틀 반복 금지: 위에 이미 올린 글에 나온 문장 틀('~라고요? 반대예요', 'A vs B, 어느 쪽이세요?' 등)·소재(광역버스, 출근길/퇴근 후, 점심시간, 8개 계좌)는 이번 글에 쓰지 말 것. 첫 줄 시작 방식도 직전 글들과 다르게
 {first_line_rule(fmt, recent_posts)}
-{ending_rule(ask)}
+{ending_rule()}
 - 이모지는 0~1개, 해시태그는 맨 끝에 딱 1개 (#재테크 #주식 #직장인투자 #ETF 중)
 - 구체적인 수익률·금액·날짜·종목 매매 결과는 지어내지 말 것 (생각·원칙·태도 위주)
 {EXPERIENCE_RULE}
@@ -432,9 +434,7 @@ def generate_standalone_post(recent_posts: list, fmt: str, topic: tuple, strict:
 
 본문만 출력해. 다른 말 없이."""
     text = remove_risky_sentences(remove_link_mentions(generate_fresh(client, prompt, recent_posts, strict=strict)))
-    if not ask:
-        text = drop_trailing_question(text)
-    return text[:490]
+    return drop_trailing_question(text)[:490]
 
 
 def pick_format(recent_posts: list) -> str:
@@ -467,7 +467,6 @@ def generate_threads_post(post: dict, recent_posts: list, fmt: str, strict: bool
     client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
     fmt_name, fmt_rule = POST_FORMATS[fmt]
     shape_name, shape_rule = pick_shape()
-    ask = fmt == "question"
 
     # 같은 원문으로 예전에 쓴 글 + 최근 발행문 → 같은 각도·같은 첫 문장 반복 금지
     same_link = [r["text"] for r in recent_posts if r.get("link") == post["link"]][-3:]
@@ -500,10 +499,10 @@ def generate_threads_post(post: dict, recent_posts: list, fmt: str, strict: bool
 [작성 규칙]
 - 원문 내용을 요약하지 말고, 그중 핵심 포인트 '딱 하나'만 골라서 쓸 것
 {VOICE_RULES}
-- 첫 줄은 30자 안팎의 후킹 문장, 그 뒤 줄바꿈. 독자가 겪어봤을 상황이나 흔한 생각을 던질 것 (예: '~샀는데 왜 마이너스일까요?', '~부터 해야 하는 거 아닌가요?'). '~고민해봤는데', '~정리', '~비교' 같은 분석·설명형 시작 금지
+- 첫 줄은 30자 안팎 한 문장, 그 뒤 줄바꿈. 이 글의 핵심 사실·숫자·주장을 첫 줄에 바로 말할 것. '~일까요?', '~아닌가요?' 같은 질문형 첫 줄 금지. '~고민해봤는데', '~정리', '~비교' 같은 분석·설명형 시작 금지
 - 같은 틀 반복 금지: 위에 이미 올린 글에 나온 문장 틀('~라고요? 반대예요', 'A vs B, 어느 쪽이세요?' 등)·소재(광역버스, 출근길/퇴근 후, 점심시간, 8개 계좌)는 이번 글에 쓰지 말 것. 첫 줄 시작 방식도 직전 글들과 다르게
 {first_line_rule(fmt, recent_posts)}
-{ending_rule(ask)}
+{ending_rule()}
 - 이모지는 0~1개
 - 해시태그는 맨 끝에 딱 1개만 (#재테크 #주식 #직장인투자 #ETF 중 글에 맞는 것)
 - 원문에 없는 숫자·사실은 지어내지 말 것
@@ -517,8 +516,7 @@ def generate_threads_post(post: dict, recent_posts: list, fmt: str, strict: bool
 본문만 출력해. 다른 말 없이."""
 
     text = remove_risky_sentences(remove_link_mentions(generate_fresh(client, prompt, recent_posts, strict=strict)))
-    if not ask:
-        text = drop_trailing_question(text)
+    text = drop_trailing_question(text)
     if len(text) > 490:
         text = text[:490]
     return text
@@ -604,7 +602,7 @@ def _esc(value, max_len: int) -> str:
     return html.escape(str(value).strip()[:max_len])
 
 
-def extract_visual_content(post: dict) -> dict | None:
+def extract_visual_content(post: dict, threads_text: str = "") -> dict | None:
     """글 내용에 가장 잘 맞는 카드 형태를 자동으로 골라 데이터를 추출.
 
     후보 형태 (content_type):
@@ -621,12 +619,22 @@ def extract_visual_content(post: dict) -> dict | None:
     반환 형식은 content_type에 따라 다름 — 아래 각 렌더 함수의 docstring 참고.
     """
     client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+    body_block = ""
+    if threads_text:
+        # 2026-12-08: 카드가 스레드 본문과 따로 노는 일(본문은 포인트 하나인데 카드는 글 전체) 막기
+        body_block = f"""
+이 카드와 함께 올라갈 스레드 본문:
+{threads_text}
+
+※ 카드는 이 스레드 본문이 말하는 내용을 그림으로 보여 줘야 해. 본문에 나오지 않는 숫자·항목·단계는 넣지 마.
+※ 본문 글만으로 충분히 전달되면(숫자 한두 개, 한 줄 요약) 카드는 필요 없으니 "none".
+"""
     prompt = f"""아래 블로그 글을 SNS 카드 이미지로 만들려고 해. 글 내용에 가장 잘 맞는 형태를 하나만 골라서
 데이터를 뽑아줘.
 
 글 제목: {post['title']}
 내용 요약: {post['summary']}
-
+{body_block}
 선택 가능한 content_type과 형식:
 
 1. "bar" — 서로 다른 대상 간 수치 비교 (2~6개)
@@ -1346,7 +1354,7 @@ def has_korean_font() -> bool:
         return True
 
 
-def make_card_image_url(post: dict) -> str | None:
+def make_card_image_url(post: dict, threads_text: str = "") -> str | None:
     """카드 이미지 생성 파이프라인.
 
     1) 글 내용에 맞는 인포그래픽 형태(차트/숫자/비교표/단계) 추출 → 해당 카드로 렌더링
@@ -1362,7 +1370,10 @@ def make_card_image_url(post: dict) -> str | None:
         out_path = IMAGES_DIR / filename
         category = post.get("category", "")
 
-        visual = extract_visual_content(post)
+        visual = extract_visual_content(post, threads_text)
+        if CARD_IMAGE_MODE == "needed" and (not visual or visual["content_type"] not in INFO_CARD_TYPES):
+            print(f"그림으로 더할 정보 없음({visual['content_type'] if visual else 'none'}) — 텍스트만")
+            return None
         rendered = False
         if visual:
             ctype = visual["content_type"]
@@ -1380,6 +1391,9 @@ def make_card_image_url(post: dict) -> str | None:
             except Exception as e:
                 print(f"인포그래픽 렌더링 실패(폴백 예정): {e}")
 
+        if not rendered and CARD_IMAGE_MODE == "needed":
+            print("인포그래픽 렌더링 실패 — 텍스트만")
+            return None
         if not rendered:
             print("인포그래픽으로 만들 내용 없음 — 후킹 문구 카드로 폴백")
             hook = html.escape(generate_card_hook(post))
@@ -1545,9 +1559,12 @@ def should_attach_link(recent_posts: list) -> bool:
     return since_last >= LINK_EVERY_N - 1
 
 
-def want_card_image(recent_posts: list) -> bool:
+def want_card_image(recent_posts: list, decorative: bool = False) -> bool:
+    """decorative=True: 정보 없이 후킹 문구만 담는 카드(스레드 전용·재활용 글) — "needed" 모드에선 안 붙임."""
     if CARD_IMAGE_MODE == "never":
         return False
+    if CARD_IMAGE_MODE == "needed":
+        return not decorative
     if CARD_IMAGE_MODE == "always":
         return True
     last_blog = next((r for r in reversed(recent_posts) if r.get("kind", "blog") == "blog"), None)
@@ -1570,11 +1587,11 @@ def publish_one(post: dict, data: dict, strict: bool = False) -> bool:
         print(f"포맷: {POST_FORMATS[fmt][0]}\n생성된 글:\n{threads_text}\n")
 
         use_image = want_card_image(recent)
-        image_url = make_card_image_url(post) if use_image else None
+        image_url = make_card_image_url(post, threads_text) if use_image else None
         if image_url:
             print(f"카드 이미지 URL: {image_url}")
         elif use_image:
-            print("카드 이미지 생성/업로드 실패 — 텍스트만 발행합니다.")
+            print("카드 이미지 없음(필요 없거나 생성 실패) — 텍스트만 발행합니다.")
         else:
             print(f"이번 글은 텍스트만 (CARD_IMAGE_MODE={CARD_IMAGE_MODE})")
 
@@ -1641,7 +1658,7 @@ def publish_standalone(data: dict) -> bool:
         print(f"생성된 글:\n{text}\n")
         if not text:
             return False
-        image_url = make_standalone_image_url(text, topic[0]) if want_card_image(recent) else None
+        image_url = make_standalone_image_url(text, topic[0]) if want_card_image(recent, decorative=True) else None
         print(f"카드 이미지: {image_url or '없음(텍스트만)'}")
         if post_to_threads(text, image_url=image_url):
             print("발행 완료: 스레드 전용 글")
@@ -1854,7 +1871,9 @@ def publish_video_slot(data: dict) -> bool:
 
 
 def publish_blog_slot(data: dict, today) -> bool:
-    """블로그 기반 카드 글. 오늘 올라온 매매 일지 → 새 글(RSS) → 과거 글(사이트맵, 무작위)."""
+    """블로그 기반 카드 글. 오늘 네이버 매매일지(아직 안 쓴 것) → 오늘 티스토리 단기 글 → 새 글(RSS) → 과거 글(사이트맵, 무작위)."""
+    if publish_diary_slot(data):  # 2026-12-08: 18시 일기 슬롯 뒤에 일지가 올라온 날은 다음 블로그 슬롯이 대신 씀
+        return True
     rss = blog_source.rss_posts()
     for p in rss:  # 1) 오늘 올라온 단기투자(매매 일지) 글이 있으면 최우선
         if p["category"] == SHORT_TERM_CATEGORY and p["link"] not in data["short_term_done"] \
@@ -1884,6 +1903,137 @@ def publish_blog_slot(data: dict, today) -> bool:
             data["cycle_published"].add(post["link"])
             return True
     return False
+
+
+# ── 매매 일기 (2026-12-08 사용자와 함께) ─────────────────────────────
+# 사용자: "요즘 스레드는 소통하려고 일부러 뭘 하는 게 아니라 자기고백·일기 컨셉으로 가는 것 같다."
+# 지어낸 경험은 금지라서, 재료는 그날 장 마감 뒤 네이버 블로그에 올린 실제 매매일지(단기 투자) 하나뿐.
+# 일지에 없는 매매·숫자·감정은 쓰지 않고, 총자산·평가금액·잔고는 원화로 쓰지 않는다(실현손익만 원 단위).
+NAVER_RSS = "https://rss.blog.naver.com/whitecoffee0528.xml"
+DASH_DAILY = "https://raw.githubusercontent.com/whitecoffee86/dashboard-daily-/main/data/daily.json"
+DIARY_MARKERS = ("실현손익", "시장 흐름", "매매일지", "매매 일지")
+DIARY_SHAPES = [
+    ("짧게", "2~3문장, 60~150자", 4),
+    ("보통", "4~6문장, 150~300자", 5),
+]
+
+
+def _naver_diaries() -> list:
+    """네이버 블로그 RSS 에서 단기 투자 매매일지만 (최신순). 실패하면 빈 목록."""
+    try:
+        r = requests.get(NAVER_RSS, timeout=20, headers={"User-Agent": "Mozilla/5.0 (WhiteCoffee auto-post)"})
+        feed = feedparser.parse(r.content)
+    except Exception as e:
+        print(f"네이버 RSS 읽기 실패: {e}")
+        return []
+    out = []
+    for e in feed.entries:
+        cats = [t.term for t in getattr(e, "tags", [])]
+        summary = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", e.get("summary", "")))).strip()
+        title = html.unescape(e.get("title", "")).strip()
+        if SHORT_TERM_CATEGORY not in cats:
+            continue
+        if not any(m in summary or m in title for m in DIARY_MARKERS):
+            continue  # 단기 투자 카테고리의 정보 글(공매도·반대매매 등)은 제외
+        pub = None
+        if getattr(e, "published_parsed", None):
+            pub = datetime(*e.published_parsed[:6], tzinfo=timezone.utc).astimezone(KST).date()
+        link = (e.get("link") or "").split("?")[0].rstrip("/")
+        out.append({"title": title, "link": link, "summary": summary.rstrip(". ")[:900], "pub_date": pub})
+    return out
+
+
+def _pct(a, b) -> str | None:
+    try:
+        return f"{(float(a) / float(b) - 1) * 100:+.1f}%"
+    except Exception:
+        return None
+
+
+def _dash_numbers(day) -> str:
+    """공개 대시보드 data/daily.json 에서 그날 종가 등락률만 (원화 금액은 안 씀). 없으면 빈 문자열."""
+    try:
+        rows = requests.get(DASH_DAILY, timeout=20, params={"t": int(time.time())}).json()
+        idx = next(i for i in range(len(rows) - 1, 0, -1) if rows[i].get("d") == day.isoformat())
+    except Exception:
+        return ""
+    cur, prev = rows[idx], rows[idx - 1]
+    parts = []
+    for key, name in (("kospiVal", "코스피"), ("leverClose", "KODEX 레버리지"), ("kosdaqClose", "KODEX 코스닥150레버리지")):
+        p = _pct(cur.get(key), prev.get(key))
+        if p:
+            parts.append(f"{name} {p}")
+    return " / ".join(parts)
+
+
+def generate_diary_post(diary: dict, recent_posts: list) -> str:
+    client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+    name, rule, _ = _rng.choices(DIARY_SHAPES, weights=[w for *_, w in DIARY_SHAPES])[0]
+    nums = _dash_numbers(diary["pub_date"]) if diary.get("pub_date") else ""
+    nums_block = f"\n[대시보드 종가 기준 오늘 등락 — 써도 되는 숫자]\n{nums}\n" if nums else ""
+    past = [r["text"] for r in recent_posts if r.get("kind") == "diary"][-3:]
+    past_block = ("\n[지난 매매 일기 — 첫 문장·표현·구성이 겹치면 안 됨]\n" + "\n---\n".join(past) + "\n") if past else ""
+    prompt = f"""{PERSONA}
+오늘 장 마감 뒤에 내가 직접 정리한 매매일지가 아래에 있어. 이걸 바탕으로 스레드에 오늘 하루를 일기처럼 털어놓는 짧은 글을 써줘.
+블로그 요약이나 시황 정리가 아니라, 퇴근길에 오늘 계좌 얘기를 혼잣말처럼 적는 느낌이어야 해.
+
+[오늘 매매일지 — 사실의 유일한 출처]
+제목: {diary['title']}
+내용: {diary['summary']}
+{nums_block}{past_block}
+[이번 길이: {name}]
+{rule}
+
+[작성 규칙]
+- 오늘 실제로 한 것(어느 계좌를 사고 팔았는지, 아무것도 안 했는지) 하나와 그때 든 생각 하나만. 시장 얘기는 한 문장 이내
+- 매매일지와 위 등락 숫자에 없는 매매·숫자·사건·감정은 한 글자도 지어내지 말 것. 감정·속마음은 매매일지에 적힌 것만 내 말로 옮길 것
+- 첫 줄은 오늘 있었던 일 그 자체를 담백하게. 질문으로 시작하지 말 것
+- 계좌는 '3번 계좌'처럼 번호로, 종목은 KODEX 레버리지·KODEX 코스닥150레버리지로
+- 원화 금액은 실현손익(익절·손절로 확정된 돈)만 쓸 수 있음. 총자산·평가금액·평가손익·잔고·예수금·넣은 돈, '하루 사이 얼마 줄었다/늘었다'는 원화로 쓰지 말 것. 등락은 %로
+- 규칙 설명이 꼭 필요하면 한 줄로만(n번 계좌를 살 때 n−1번에도 같은 금액을 넣는 것, 오르면 나눠 거두는 것 등 매매일지에 나온 규칙만)
+- 전망·예측, 교훈·조언, 읽는 사람에게 하는 당부나 질문 금지. 그냥 내 하루 기록
+{VOICE_RULES}
+{ending_rule()}
+- 이모지는 0~1개, 해시태그는 맨 끝에 딱 1개 (#매매일지 #주식 #레버리지 중)
+- 특정 종목을 사라/팔라고 권하거나 수익을 장담하는 표현 금지
+
+[절대 금지]
+- URL, "링크", "프로필", "댓글", "블로그", "네이버" 같은 단어
+
+본문만 출력해. 다른 말 없이."""
+    text = remove_risky_sentences(remove_link_mentions(generate_fresh(client, prompt, recent_posts, check_topic=False)))
+    return drop_trailing_question(text)[:490]
+
+
+def publish_diary_slot(data: dict) -> bool:
+    """오늘 올라온 네이버 매매일지 중 아직 스레드에 안 쓴 것 하나 → 일기형 글(이미지 없음)."""
+    try:
+        today = datetime.now(KST).date()
+        done = set(data.get("diaries_done", []))
+        diaries = _naver_diaries()
+        todays = [d for d in diaries if d["pub_date"] == today and d["link"] not in done]
+        if not todays and DRY_RUN and FORCE_KIND == "diary" and diaries:
+            print("DRY RUN 시험: 오늘 일지가 없어 가장 최근 일지로 글만 만들어 봄")
+            todays = diaries[:1]
+        if not todays:
+            print(f"오늘({today}) 새 매매일지 없음 (RSS 일지 {len(diaries)}개)")
+            return False
+        diary = todays[0]
+        print(f"\n매매 일기 재료: {diary['title']} ({diary['link']})")
+        recent = data.get("recent_posts", [])
+        text = generate_diary_post(diary, recent)
+        print(f"생성된 글:\n{text}\n")
+        if not text or not post_to_threads(text):
+            return False
+        print("발행 완료: 매매 일기")
+        if not DRY_RUN:
+            data.setdefault("diaries_done", []).append(diary["link"])
+        _record(data, {"kind": "diary", "format": "diary", "topic": "매매일지", "link": diary["link"],
+                       "text": text, "linked": False, "image": False})
+        return True
+    except Exception as e:
+        print(f"매매 일기 오류: {e}")
+        return False
 
 
 # ── 반응 터진 글 재활용 (2026-11-09 사용자 결정: 하루 8개 + 재활용) ─────────────
@@ -1974,7 +2124,7 @@ def generate_recycle_post(src: dict, src_text: str, recent_posts: list) -> str:
 - 원글이 반말이어도 이번 글은 해요체로 쓸 것
 - 첫 줄은 30자 안팎의 후킹 문장, 그 뒤 줄바꿈. 피드에서 처음 보는 사람 기준으로 첫 줄만 읽어도 무슨 얘기인지 알게, 첫 줄에 핵심 주장을 넣을 것. '그럼', '그래서', '그런데'로 시작 금지
 {first_line_rule(None, recent_posts)}
-{ending_rule(False)}
+{ending_rule()}
 - 이모지는 0~1개, 해시태그는 맨 끝에 딱 1개 (#재테크 #주식 #직장인투자 #ETF 중)
 - 원글에 없는 구체적인 수익률·금액·날짜·매매 결과는 지어내지 말 것
 {EXPERIENCE_RULE}
@@ -2003,7 +2153,7 @@ def publish_recycle_slot(data: dict) -> bool:
         if not text:
             return False
         label = (orig or {}).get("topic") or "재테크"
-        image_url = make_standalone_image_url(text, label) if want_card_image(recent) else None
+        image_url = make_standalone_image_url(text, label) if want_card_image(recent, decorative=True) else None
         if not post_to_threads(text, image_url=image_url):
             return False
         print("발행 완료: 재활용 글")
@@ -2036,6 +2186,8 @@ def main():
         ok = publish_standalone(data)
     elif kind == "recycle":
         ok = publish_recycle_slot(data)
+    elif kind == "diary":
+        ok = publish_diary_slot(data)
     if not ok:  # 재료가 없거나 실패하면 블로그 카드 글로 대신
         if kind != "blog":
             print(f"{kind} 대신 블로그 카드 글로 발행")
