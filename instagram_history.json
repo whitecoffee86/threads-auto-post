@@ -62,18 +62,11 @@
     "https://ideas07576.tistory.com/382",
     "https://ideas07576.tistory.com/387",
     "https://ideas07576.tistory.com/388",
-    "https://ideas07576.tistory.com/389"
+    "https://ideas07576.tistory.com/389",
+    "https://ideas07576.tistory.com/390"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-10T21:02:30.691753+09:00",
-      "link": "https://ideas07576.tistory.com/279",
-      "title": "대출금리 몇 퍼센트부터 투자 손해일까 (손익 분기 계산기)",
-      "media_id": "18110671382185016",
-      "images": "20261010_2101",
-      "cover": "cream"
-    },
     {
       "at": "2026-10-11T21:33:10.552467+09:00",
       "link": "https://ideas07576.tistory.com/324",
@@ -543,6 +536,14 @@
       "link": "https://ideas07576.tistory.com/389",
       "title": "주택청약 소득공제 — 월 25만원 넣으면 연 19만 8천원, 연봉 3천은 10만원에 그친다",
       "images": "20261208_2047",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-09T20:49:07.878769+09:00",
+      "link": "https://ideas07576.tistory.com/390",
+      "title": "배당락일 주가 하락 — SCHD 60번 중 54번 내렸고, 제자리까지 중간값 5거래일",
+      "images": "20261209_2048",
       "cover": "navy",
       "threads_only": true
     }
@@ -1516,6 +1517,14 @@
       "media_id": "18130587694895520",
       "kind": "video",
       "slot": "afternoon"
+    },
+    {
+      "at": "2026-12-09T20:47:25.904081+09:00",
+      "item": "20261209_skit-locked-account",
+      "title": "급등 알림에 팔려다 계좌 잠긴 직장인",
+      "media_id": "17919310560494095",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
