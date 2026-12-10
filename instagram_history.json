@@ -63,18 +63,11 @@
     "https://ideas07576.tistory.com/387",
     "https://ideas07576.tistory.com/388",
     "https://ideas07576.tistory.com/389",
-    "https://ideas07576.tistory.com/390"
+    "https://ideas07576.tistory.com/390",
+    "https://ideas07576.tistory.com/391"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-11T21:33:10.552467+09:00",
-      "link": "https://ideas07576.tistory.com/324",
-      "title": "물린 주식 갈아타기 해도 될까 — −20%면 어디서든 +25%가 필요하다",
-      "media_id": "18122716156904879",
-      "images": "20261011_2132",
-      "cover": "navy"
-    },
     {
       "at": "2026-10-12T20:48:02.291753+09:00",
       "link": "https://ideas07576.tistory.com/323",
@@ -544,6 +537,14 @@
       "link": "https://ideas07576.tistory.com/390",
       "title": "배당락일 주가 하락 — SCHD 60번 중 54번 내렸고, 제자리까지 중간값 5거래일",
       "images": "20261209_2048",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-10T20:48:26.474738+09:00",
+      "link": "https://ideas07576.tistory.com/391",
+      "title": "연말정산 부양가족 공제 부모님 1명 올리면 얼마? — 70세 이상 41만 2,500원",
+      "images": "20261210_2048",
       "cover": "navy",
       "threads_only": true
     }
@@ -1541,6 +1542,14 @@
       "media_id": "18004908924010661",
       "kind": "video",
       "slot": "afternoon"
+    },
+    {
+      "at": "2026-12-10T20:46:37.224012+09:00",
+      "item": "20261210_skit-fire-senior-return",
+      "title": "파이어족 된다던 선배가 재입사한 날",
+      "media_id": "17912285694671771",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
