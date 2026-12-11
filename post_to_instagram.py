@@ -49,10 +49,10 @@ MODEL = "claude-opus-5-5"  # 2026-12-08 opus-4-5 → opus-5-5 (아래 claude_tex
 # ── Claude 호출 (2026-12-08 claude-opus-4-5 → claude-opus-5-5) ─────────────
 # opus-4-5 는 2027-01-22 지원 종료 예정(실행 로그 경고). opus-5-5 는 생각(thinking)이 항상 켜져 있어서
 # ① 응답 맨 앞에 thinking 블록이 올 수 있음 → text 블록만 모아 씀 ② max_tokens 가 생각+답을 함께 세므로 넉넉히
-# ③ effort 로 생각 깊이 조절(분류·짧은 판정은 low). output_config 는 SDK 버전과 무관하게 extra_body 로 보냄.
+# ③ effort 로 생각 깊이 조절 — 2026-12-11 크레딧 소진이 빨라 본문까지 전부 low. output_config 는 SDK 버전과 무관하게 extra_body 로 보냄.
 
 
-def claude_text(prompt: str, max_tokens: int = 8000, effort: str = "medium", client=None) -> str:
+def claude_text(prompt: str, max_tokens: int = 8000, effort: str = "low", client=None) -> str:
     client = client or anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
     msg = client.messages.create(model=MODEL, max_tokens=max_tokens,
                                  messages=[{"role": "user", "content": prompt}],
@@ -322,7 +322,7 @@ def review_spec(spec: dict, body: str) -> dict:
     client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
     prompt = REVIEW_PROMPT.replace("{reader}", READER).replace("{body}", body[:9000]).replace("{spec}", json.dumps(spec, ensure_ascii=False, indent=1))
     try:
-        raw = claude_text(prompt, max_tokens=16000, effort="medium", client=client)
+        raw = claude_text(prompt, max_tokens=16000, effort="low", client=client)
         fixed = json.loads(raw[raw.find("{"): raw.rfind("}") + 1])
         assert fixed["cover"] and len(fixed["slides"]) >= 3 and fixed["closing"] and fixed["caption"]
         fixed["slides"] = fixed["slides"][:6]
@@ -338,7 +338,7 @@ def build_spec(title: str, category: str, body: str) -> dict:
     prompt = PROMPT.replace("{reader}", READER).replace("{title}", title).replace("{category}", category or "직장인 투자").replace("{body}", body).replace("{quokkas}", ", ".join(f"{k}={v}" for k, v in QUOKKA.items()))
     last_err = None
     for _ in range(2):
-        raw = claude_text(prompt, max_tokens=16000, effort="medium", client=client)
+        raw = claude_text(prompt, max_tokens=16000, effort="low", client=client)
         raw = re.sub(r"^```(json)?|```$", "", raw).strip()
         try:
             spec = json.loads(raw[raw.find("{"): raw.rfind("}") + 1])
@@ -850,7 +850,7 @@ def choose_reel(items: list[Path], done: set, slot: str | None, today) -> tuple[
 def reel_caption(meta: dict) -> str:
     try:
         cap = claude_text(REEL_CAPTION_PROMPT.replace("{reader}", READER).replace("{meta}", json.dumps(meta, ensure_ascii=False)),
-                          max_tokens=6000, effort="medium")
+                          max_tokens=6000, effort="low")
     except Exception as e:
         print(f"릴스 캡션 생성 실패(제목 사용): {e}")
         cap = meta.get("title", "")

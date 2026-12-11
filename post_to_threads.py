@@ -71,14 +71,19 @@ KST = timezone(timedelta(hours=9))
 # opus-4-5 는 2027-01-22 지원 종료 예정(실행 로그 경고). opus-5-5 는 생각(thinking)이 항상 켜져 있어서
 # ① 응답 맨 앞에 thinking 블록이 올 수 있음 → text 블록만 모아 씀 ② max_tokens 가 생각+답을 함께 세므로 넉넉히
 # ③ effort 로 생각 깊이 조절(분류·짧은 판정은 low). output_config 는 SDK 버전과 무관하게 extra_body 로 보냄.
+# 2026-12-11 크레딧 소진이 빨라져서: 본문도 effort low(짧은 글이라 깊게 생각할 필요 없음),
+# 번호 하나만 고르는 판정(소재 반복)은 싼 모델(JUDGE_MODEL)로.
 MODEL = "claude-opus-5-5"
+JUDGE_MODEL = "claude-haiku-5-5"
 
 
-def claude_text(prompt: str, max_tokens: int = 8000, effort: str = "medium", client=None) -> str:
+def claude_text(prompt: str, max_tokens: int = 8000, effort: str = "low", client=None,
+                model: str = MODEL) -> str:
     client = client or anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
-    msg = client.messages.create(model=MODEL, max_tokens=max_tokens,
+    extra = {"output_config": {"effort": effort}} if model == MODEL else None
+    msg = client.messages.create(model=model, max_tokens=max_tokens,
                                  messages=[{"role": "user", "content": prompt}],
-                                 extra_body={"output_config": {"effort": effort}})
+                                 extra_body=extra)
     text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text").strip()
     if not text:
         raise RuntimeError(f"Claude 응답에 글이 없음(stop_reason={getattr(msg, 'stop_reason', '?')})")
@@ -276,7 +281,7 @@ def repeated_topic(client, text: str, recent_posts: list) -> str | None:
          "(같은 오해를 같은 이유로 반박, 같은 핵심 숫자·사례 재사용, 같은 비유면 같음. 넓은 주제(ETF, 연금)만 같은 건 다름) "
          "같으면 그 번호 하나만, 아니면 0 만 출력.")
     try:
-        m = re.search(r"\d+", claude_text(q, max_tokens=2000, effort="low", client=client))
+        m = re.search(r"\d+", claude_text(q, max_tokens=1000, client=client, model=JUDGE_MODEL))
         n = int(m.group()) if m else 0
     except Exception as e:
         print(f"소재 반복 판정 실패(그대로 진행): {e}")
@@ -293,7 +298,7 @@ def generate_fresh(client, prompt: str, recent_posts: list, check_topic: bool = 
     """생성 후 첫 줄이 최근 글과 같은 틀이면(또는 '그럼/그래서'로 시작하면) 한 번만 다시 씀.
     check_topic 이면 최근 14일 글과 소재가 겹칠 때도 한 번 다시 씀(재활용 글은 원글 소재를 일부러 쓰므로 끔)."""
     def once(p):
-        return claude_text(p, max_tokens=8000, effort="medium", client=client)
+        return claude_text(p, max_tokens=8000, effort="low", client=client)
     if check_topic:
         prompt = prompt + topic_block(recent_posts)
     text = once(prompt)
@@ -686,7 +691,7 @@ def extract_visual_content(post: dict, threads_text: str = "") -> dict | None:
 아래 JSON 형식으로만 답해. 다른 설명 없이 JSON만 출력."""
 
     try:
-        raw = claude_text(prompt, max_tokens=6000, effort="medium", client=client)
+        raw = claude_text(prompt, max_tokens=6000, effort="low", client=client)
         # 코드블록으로 감싸져 오는 경우 방어
         if raw.startswith("```"):
             raw = raw.strip("`")
@@ -2171,8 +2176,28 @@ def publish_recycle_slot(data: dict) -> bool:
         return False
 
 
+def threads_token_ok() -> bool:
+    """발행 전에 토큰부터 확인 — 만료·권한 오류면 글을 만들지 않고 바로 멈춤.
+    (2026-12-10 토큰 만료 때 실행마다 발행도 못 할 글을 4~5개씩 만들며 크레딧만 씀)"""
+    try:
+        res = requests.get(f"https://graph.threads.net/v1.0/me",
+                           params={"fields": "id", "access_token": THREADS_TOKEN}, timeout=20)
+    except Exception as e:
+        print(f"토큰 확인 요청 실패(그대로 진행): {e}")
+        return True
+    if res.status_code == 200:
+        return True
+    if res.status_code in (400, 401, 403) and "OAuthException" in res.text:
+        print(f"스레드 토큰 오류 — 글 생성 없이 중단합니다. THREADS_ACCESS_TOKEN 을 새로 발급해 넣어야 함: {res.text[:300]}")
+        return False
+    print(f"토큰 확인 응답 이상(그대로 진행): {res.status_code} {res.text[:200]}")
+    return True
+
+
 def main():
     data = load_data()
+    if not threads_token_ok():
+        raise SystemExit(1)
     if late_schedule_guard(data):
         return
     now = datetime.now(KST)
