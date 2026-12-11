@@ -28,6 +28,10 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
   diverge  : kicker, title, title_size(선택), rows[{label, tag, value(글자), v(숫자, 음수 가능)}], why(선택)
              — 0을 가운데 세로선으로 두고 플러스는 오른쪽(초록)·마이너스는 왼쪽(코랄)으로 뻗는 막대(예: 해마다 갈린
              1년 수익률). 길이는 실제 값에 비례(음수 쪽 폭은 가장 큰 손실에 맞춤), 값 글자는 0선 오른쪽에 붙는다.
+  stack    : kicker, title, title_size(선택), rows[{label, value(오른쪽 굵은 글자), segs[{v(숫자), color(mute|green|
+             coral|gold), text, small(선택, 아랫줄 작은 글자)}], note(선택)}], scale(선택, 막대 꽉 찬 값), why(선택)
+             — 가로 누적 막대(예: 문턱까지는 빗금 회색 mute, 넘는 부분만 초록). 길이는 v/scale 비례
+             (scale 생략 시 가장 긴 행 합계). answer 에 stack: rows 를 주면 정답 밑에 같은 막대가 붙는다.
   takeaway : title, checks[], foot, blog, quokka(선택)
 guess 의 drop 은 from/to 없이 pct 만 줘도 된다(큰 숫자 하나만 보여 줄 때).
 compare·answer 에 tight: true 를 주면 막대 사이 간격을 줄인다(막대가 3개 이상이고 why 가 길 때).
@@ -166,6 +170,17 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .dvh{display:grid;grid-template-columns:250px 1fr;font-size:30px;font-weight:800;opacity:.7}
 .dvh div{position:relative;height:36px}
 .dvh span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.stk{display:flex;flex-direction:column;gap:46px;margin:52px 0 44px}
+.sk .skl{display:flex;justify-content:space-between;align-items:baseline;font-size:44px;font-weight:800;margin-bottom:16px}
+.sk .skl b{font-size:56px;font-weight:900}
+.dark .sk .skl b{color:#ffc93c}.light .sk .skl b{color:#ff5e5b}
+.sk .skt{display:flex;height:118px;border-radius:24px;overflow:hidden}
+.dark .sk .skt{background:rgba(255,255,255,.06)}.light .sk .skt{background:rgba(22,33,62,.05)}
+.sk .sg{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:#fff;white-space:nowrap;line-height:1.12;text-align:center;overflow:hidden;min-width:0}
+.sk .sg small{font-size:29px;font-weight:800;opacity:.9;margin-top:4px}
+.dark .sk .sg.mute{background:repeating-linear-gradient(135deg,rgba(255,246,230,.24) 0 16px,rgba(255,246,230,.12) 16px 32px);color:#fff6e6}
+.light .sk .sg.mute{background:repeating-linear-gradient(135deg,rgba(22,33,62,.17) 0 16px,rgba(22,33,62,.08) 16px 32px);color:#16213e}
+.sk .skn{font-size:32px;font-weight:700;opacity:.75;margin-top:12px;word-break:keep-all}
 """
 
 GROW = "<div class='grow'></div>"
@@ -192,6 +207,20 @@ def bars_html(bars):
         f"<div class='bar'><div class='bl'><span>{e(b.get('label'))}</span><b>{e(b.get('value'))}</b></div>"
         f"<div class='track'><div class='fill {b.get('color', 'green')}' style='width:{max(0.2, min(1, float(b.get('ratio', 1)))) * 100}%'>"
         f"{e(b.get('tag'))}</div></div></div>" for b in bars)
+
+
+def stack_html(rows, scale=None):
+    tot = float(scale or max((sum(float(g.get("v", 0)) for g in r.get("segs", [])) for r in rows), default=1) or 1)
+    out = []
+    for r in rows:
+        segs = "".join(
+            f"<div class='sg {g.get('color', 'green')}' style='width:{float(g.get('v', 0)) / tot * 100:.2f}%'>"
+            f"<span>{e(g.get('text'))}</span>" + (f"<small>{e(g.get('small'))}</small>" if g.get("small") else "")
+            + "</div>" for g in r.get("segs", []))
+        note = f"<div class='skn'>{e(r['note'])}</div>" if r.get("note") else ""
+        out.append(f"<div class='sk'><div class='skl'><span>{e(r.get('label'))}</span><b>{e(r.get('value'))}</b></div>"
+                   f"<div class='skt'>{segs}</div>{note}</div>")
+    return f"<div class='stk'>{''.join(out)}</div>"
 
 
 def top(n, total):
@@ -232,6 +261,8 @@ def slide(s, n, total):
                   f"<div class='dot' style='right:-8px'></div>{marks}"
                   f"<div class='t' style='left:0'>{e(t.get('from'))}</div>"
                   f"<div class='t' style='right:0'>{e(t.get('to'))}</div></div><div class='grow'></div>")
+        if not tl and s.get("stack"):
+            tl = stack_html(s["stack"], s.get("scale")) + "<div class='grow'></div>"
         if not tl and s.get("bars"):
             tl = (f"<div class='{'tight' if s.get('tight') else ''}'><div class='bars'>{bars_html(s['bars'])}</div></div>"
                   f"<div class='grow'></div>")
@@ -346,6 +377,11 @@ def slide(s, n, total):
         body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"<div class='dv'>{head}{''.join(out)}</div>{why}{GROW}")
+    elif k == "stack":
+        why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.15'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
+                f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
+                f"{stack_html(s.get('rows', []), s.get('scale'))}{why}{GROW}")
     elif k == "takeaway":
         checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
