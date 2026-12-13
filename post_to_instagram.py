@@ -1173,6 +1173,10 @@ def main():
         print(f"예약 실행이 너무 늦게 도착함({now:%H:%M}) — 발행 시간대가 아니라 건너뜀")
         return
     if "afternoon" in REEL_SLOTS and noon_end <= now.hour < 19 and os.environ.get("IG_SKIP_REELS") != "1":
+        if not REEL_SLOTS.get("afternoon"):
+            # 2026-12-14 주간 점검: 유튜브 쇼츠 사본 12/2~12/11 6편 연속 도달·조회 0 → 오후 슬롯 끔(빈 목록)
+            print("오후 슬롯: 꺼져 있음(reel_slots.afternoon 빈 목록) — 건너뜀")
+            return
         print("오후 슬롯: 릴스만")
         return run_reel(h, "afternoon")
     if noon and REELS_PER_DAY >= 2:

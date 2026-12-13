@@ -2220,6 +2220,11 @@ def main():
         if kind != "blog":
             print(f"{kind} 대신 블로그 카드 글로 발행")
         ok = publish_blog_slot(data, now.date())
+    if not ok and kind != "standalone":
+        # 2026-12-14 주간 점검: 티스토리 접속 타임아웃(12/5·12/13)으로 블로그 재료가 없으면 슬롯이 통째로 비었음
+        # → 블로그와 무관한 스레드 전용 글로 마지막 대신
+        print("블로그 카드도 못 냄 — 스레드 전용 글로 대신")
+        ok = publish_standalone(data)
 
     if DRY_RUN:
         print(f"\nDRY RUN 끝 — 기록 저장 안 함 (성공: {ok})")
