@@ -66,18 +66,11 @@
     "https://ideas07576.tistory.com/390",
     "https://ideas07576.tistory.com/391",
     "https://ideas07576.tistory.com/393",
-    "https://ideas07576.tistory.com/394"
+    "https://ideas07576.tistory.com/394",
+    "https://ideas07576.tistory.com/395"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-14T20:47:29.957096+09:00",
-      "link": "https://ideas07576.tistory.com/329",
-      "title": "나스닥 닷컴버블 회복 기간 — 꼭대기 일시금 15년, 매달 적립은 3년 10개월",
-      "media_id": "17962922313234039",
-      "images": "20261014_2046",
-      "cover": "cream"
-    },
     {
       "at": "2026-10-15T20:47:20.374971+09:00",
       "link": "https://ideas07576.tistory.com/326",
@@ -547,6 +540,14 @@
       "link": "https://ideas07576.tistory.com/394",
       "title": "맞벌이 부양가족 공제 — 연봉 8천·4천 부부는 높은 쪽에 몰면 54만원 더, 7천·4천은 차이 0원",
       "images": "20261212_2047",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-13T20:48:42.537016+09:00",
+      "link": "https://ideas07576.tistory.com/395",
+      "title": "고향사랑기부제 세액공제 얼마까지 내야 이득일까 — 10만원 내면 13만원",
+      "images": "20261213_2048",
       "cover": "navy",
       "threads_only": true
     }
@@ -1600,6 +1601,14 @@
       "media_id": "17985664161124159",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-13T20:47:20.828338+09:00",
+      "item": "20261213_skit-seat-facing-boss",
+      "title": "새 자리가 팀장님 정면이 된 직장인",
+      "media_id": "18125343487945180",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
