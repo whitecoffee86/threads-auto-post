@@ -67,18 +67,11 @@
     "https://ideas07576.tistory.com/391",
     "https://ideas07576.tistory.com/393",
     "https://ideas07576.tistory.com/394",
-    "https://ideas07576.tistory.com/395"
+    "https://ideas07576.tistory.com/395",
+    "https://ideas07576.tistory.com/398"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-15T20:47:20.374971+09:00",
-      "link": "https://ideas07576.tistory.com/326",
-      "title": "ETF 상장폐지 되면 내 돈은 — 순자산 50억 기준과 상환금 받는 날",
-      "media_id": "18139184770724969",
-      "images": "20261015_2046",
-      "cover": "navy"
-    },
     {
       "at": "2026-10-16T20:47:36.154946+09:00",
       "link": "https://ideas07576.tistory.com/325",
@@ -548,6 +541,14 @@
       "link": "https://ideas07576.tistory.com/395",
       "title": "고향사랑기부제 세액공제 얼마까지 내야 이득일까 — 10만원 내면 13만원",
       "images": "20261213_2048",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-14T20:47:32.417587+09:00",
+      "link": "https://ideas07576.tistory.com/398",
+      "title": "연말정산 교육비 공제 — 자녀 학비 300만원이면 49만 5천원, 초1·2 예체능 학원비도 된다",
+      "images": "20261214_2047",
       "cover": "navy",
       "threads_only": true
     }
@@ -1617,6 +1618,14 @@
       "media_id": "18477437806185889",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-14T20:46:26.539292+09:00",
+      "item": "20261214_skit-red-dresscode",
+      "title": "송년회 드레스코드 빨강인데 계좌만 파란 직장인",
+      "media_id": "17875873743648463",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
