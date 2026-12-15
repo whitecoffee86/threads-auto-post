@@ -68,18 +68,11 @@
     "https://ideas07576.tistory.com/393",
     "https://ideas07576.tistory.com/394",
     "https://ideas07576.tistory.com/395",
-    "https://ideas07576.tistory.com/398"
+    "https://ideas07576.tistory.com/398",
+    "https://ideas07576.tistory.com/399"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-16T20:47:36.154946+09:00",
-      "link": "https://ideas07576.tistory.com/325",
-      "title": "테마 ETF 장기투자 해도 될까 — 출시 5년 뒤 수익률 30% 낮았다",
-      "media_id": "18199240369381306",
-      "images": "20261016_2046",
-      "cover": "cream"
-    },
     {
       "at": "2026-10-17T20:47:40.832068+09:00",
       "link": "https://ideas07576.tistory.com/282",
@@ -549,6 +542,14 @@
       "link": "https://ideas07576.tistory.com/398",
       "title": "연말정산 교육비 공제 — 자녀 학비 300만원이면 49만 5천원, 초1·2 예체능 학원비도 된다",
       "images": "20261214_2047",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-15T19:10:33.292504+09:00",
+      "link": "https://ideas07576.tistory.com/399",
+      "title": "연말정산 보험료 공제 — 보장성 연 100만원이면 13만 2천원, 맞벌이 계약자 잘못 걸면 0원",
+      "images": "20261215_1910",
       "cover": "navy",
       "threads_only": true
     }
@@ -1634,6 +1635,14 @@
       "media_id": "18422378728094463",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-15T19:09:28.215422+09:00",
+      "item": "20261215_skit-dayoff-boss-call",
+      "title": "연차날 아침부터 차트 보다 팀장님 전화 받은 직장인",
+      "media_id": "17888361048522542",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
