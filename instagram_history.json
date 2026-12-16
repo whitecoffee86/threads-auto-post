@@ -69,18 +69,11 @@
     "https://ideas07576.tistory.com/394",
     "https://ideas07576.tistory.com/395",
     "https://ideas07576.tistory.com/398",
-    "https://ideas07576.tistory.com/399"
+    "https://ideas07576.tistory.com/399",
+    "https://ideas07576.tistory.com/400"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-17T20:47:40.832068+09:00",
-      "link": "https://ideas07576.tistory.com/282",
-      "title": "빚투 금리 오르면 어떻게 할까 (대출 투자 체크리스트 10)",
-      "media_id": "18193720630406712",
-      "images": "20261017_2047",
-      "cover": "navy"
-    },
     {
       "at": "2026-10-18T20:47:56.078314+09:00",
       "link": "https://ideas07576.tistory.com/333",
@@ -550,6 +543,14 @@
       "link": "https://ideas07576.tistory.com/399",
       "title": "연말정산 보험료 공제 — 보장성 연 100만원이면 13만 2천원, 맞벌이 계약자 잘못 걸면 0원",
       "images": "20261215_1910",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-16T20:47:40.299938+09:00",
+      "link": "https://ideas07576.tistory.com/400",
+      "title": "중도퇴사 연말정산 환급금 — 연봉 5천 6월 퇴사면 약 128만원, 5월 신고로 더 받을 몫은 25만원까지",
+      "images": "20261216_2047",
       "cover": "navy",
       "threads_only": true
     }
@@ -1651,6 +1652,14 @@
       "media_id": "17933872653182251",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-16T20:46:11.899101+09:00",
+      "item": "20261216_skit-breakeven-3years",
+      "title": "3년 존버 끝에 드디어 본전 찍은 직장인",
+      "media_id": "18091877147312493",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
