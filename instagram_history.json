@@ -1660,6 +1660,14 @@
       "media_id": "18091877147312493",
       "kind": "skit",
       "slot": "evening"
+    },
+    {
+      "at": "2026-12-17T12:46:10.253538+09:00",
+      "item": "20261217_num-mortgage-interest",
+      "title": "내 집 대출 3억, 30년 이자는 모두 얼마?",
+      "media_id": "17909900835356084",
+      "kind": "num",
+      "slot": "noon"
     }
   ]
 }
