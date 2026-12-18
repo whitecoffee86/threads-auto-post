@@ -71,18 +71,11 @@
     "https://ideas07576.tistory.com/398",
     "https://ideas07576.tistory.com/399",
     "https://ideas07576.tistory.com/400",
-    "https://ideas07576.tistory.com/401"
+    "https://ideas07576.tistory.com/401",
+    "https://ideas07576.tistory.com/402"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-19T20:47:21.658387+09:00",
-      "link": "https://ideas07576.tistory.com/332",
-      "title": "비트코인 월별 수익률 — 10월 평균 +16.6%로 1등, 10월에 산 1년은 꼴찌",
-      "images": "20261019_2046",
-      "cover": "navy",
-      "reel_only": true
-    },
     {
       "at": "2026-10-20T20:48:05.300092+09:00",
       "link": "https://ideas07576.tistory.com/334",
@@ -552,6 +545,14 @@
       "link": "https://ideas07576.tistory.com/401",
       "title": "대주주 양도세 회피 매물 — 코스닥 기준일 전엔 25번 중 17번 내렸고, 마감 뒤 2거래일엔 22번 올랐다",
       "images": "20261217_1937",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-18T19:06:43.379499+09:00",
+      "link": "https://ideas07576.tistory.com/402",
+      "title": "주택담보대출 이자 소득공제 계산 — 이자 1,000만원이면 연봉 5천 165만원, 4인 가구 연봉 4천은 36만 9천원에서 멈춘다",
+      "images": "20261218_1906",
       "cover": "navy",
       "threads_only": true
     }
@@ -1685,6 +1686,14 @@
       "media_id": "18138640735672765",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-18T19:05:31.964940+09:00",
+      "item": "20261218_skit-diet-challenge",
+      "title": "다이어트 챌린지 결과 발표날 체중계에 올라간 직장인",
+      "media_id": "18159341509464546",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
