@@ -72,18 +72,11 @@
     "https://ideas07576.tistory.com/399",
     "https://ideas07576.tistory.com/400",
     "https://ideas07576.tistory.com/401",
-    "https://ideas07576.tistory.com/402"
+    "https://ideas07576.tistory.com/402",
+    "https://ideas07576.tistory.com/403"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-20T20:48:05.300092+09:00",
-      "link": "https://ideas07576.tistory.com/334",
-      "title": "KODEX 레버리지 손실 회복 기간 — 지수 −34%에 −66%, 원금까지 +195%",
-      "media_id": "17904933114597539",
-      "images": "20261020_2047",
-      "cover": "navy"
-    },
     {
       "at": "2026-10-21T20:48:13.772424+09:00",
       "link": "https://ideas07576.tistory.com/335",
@@ -553,6 +546,14 @@
       "link": "https://ideas07576.tistory.com/402",
       "title": "주택담보대출 이자 소득공제 계산 — 이자 1,000만원이면 연봉 5천 165만원, 4인 가구 연봉 4천은 36만 9천원에서 멈춘다",
       "images": "20261218_1906",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-19T19:04:16.013567+09:00",
+      "link": "https://ideas07576.tistory.com/403",
+      "title": "성과급 세금 계산 — 연봉 5천에 1,000만원이면 14.9%, 연봉 1억에 1억이면 35%가 세금",
+      "images": "20261219_1904",
       "cover": "navy",
       "threads_only": true
     }
@@ -1702,6 +1703,14 @@
       "media_id": "18133719628879751",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-19T19:03:05.462157+09:00",
+      "item": "20261219_skit-dutch-pay-brokerage",
+      "title": "점심값 1/N 보냈는데 증권계좌로 보낸 직장인",
+      "media_id": "18032125412873495",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
