@@ -32,6 +32,10 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
              coral|gold), text, small(선택, 아랫줄 작은 글자)}], note(선택)}], scale(선택, 막대 꽉 찬 값), why(선택)
              — 가로 누적 막대(예: 문턱까지는 빗금 회색 mute, 넘는 부분만 초록). 길이는 v/scale 비례
              (scale 생략 시 가장 긴 행 합계). answer 에 stack: rows 를 주면 정답 밑에 같은 막대가 붙는다.
+  cols     : kicker, title, title_size(선택), cols[{label(막대 아래 글자), tag(그 밑 작은 글자, 선택), value(막대 위 글자),
+             v(숫자), color(coral|green|gold)}], max(선택, 꽉 찬 높이의 값, 기본 가장 큰 v), line{v, text}(선택, 점선 기준선),
+             height(선택, 그림 높이 px, 기본 560), why(선택)
+             — 세로 막대(예: 금리별 '진 비율'). 막대가 7개 안팎일 때 가로 막대보다 덜 길다. 기준선 글자는 선 위 왼쪽.
   takeaway : title, checks[], foot, blog, quokka(선택)
 guess 의 drop 은 from/to 없이 pct 만 줘도 된다(큰 숫자 하나만 보여 줄 때).
 compare·answer 에 tight: true 를 주면 막대 사이 간격을 줄인다(막대가 3개 이상이고 why 가 길 때).
@@ -181,6 +185,19 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .dark .sk .sg.mute{background:repeating-linear-gradient(135deg,rgba(255,246,230,.24) 0 16px,rgba(255,246,230,.12) 16px 32px);color:#fff6e6}
 .light .sk .sg.mute{background:repeating-linear-gradient(135deg,rgba(22,33,62,.17) 0 16px,rgba(22,33,62,.08) 16px 32px);color:#16213e}
 .sk .skn{font-size:32px;font-weight:700;opacity:.75;margin-top:12px;word-break:keep-all}
+.cw{position:relative;margin:50px 0 0}
+.cols{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:18px;height:100%}
+.col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:100%}
+.col .cv{font-size:38px;font-weight:900;margin-bottom:10px;white-space:nowrap;letter-spacing:-1px}
+.col .cb{width:100%;border-radius:18px 18px 6px 6px}
+.cline{position:absolute;left:-14px;right:-14px;height:0;border-top:5px dashed}
+.dark .cline{border-color:rgba(255,246,230,.55)}.light .cline{border-color:rgba(22,33,62,.45)}
+.cline span{position:absolute;left:14px;bottom:10px;font-size:34px;font-weight:900;white-space:nowrap}
+.cxs{display:flex;gap:18px;margin:16px 0 30px;padding-top:14px}
+.dark .cxs{border-top:4px solid rgba(255,246,230,.35)}.light .cxs{border-top:4px solid rgba(22,33,62,.3)}
+.cx{flex:1 1 0;min-width:0;text-align:center;font-size:36px;font-weight:900;line-height:1.1;white-space:nowrap;letter-spacing:-1px}
+.cx small{display:block;font-size:26px;font-weight:800;margin-top:8px;white-space:normal;word-break:keep-all;line-height:1.2}
+.dark .cx small{color:#ffc93c}.light .cx small{color:#ff5e5b}
 """
 
 GROW = "<div class='grow'></div>"
@@ -382,6 +399,27 @@ def slide(s, n, total):
         body = (f"<div class='grow' style='flex:.15'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"{stack_html(s.get('rows', []), s.get('scale'))}{why}{GROW}")
+    elif k == "cols":
+        cl = s.get("cols", [])
+        H = int(s.get("height", 560))
+        mx = float(s.get("max") or max((float(c.get("v", 0)) for c in cl), default=1) or 1)
+        plot = H - 62  # 막대 위 값 글자 자리
+        bars = "".join(
+            f"<div class='col'><div class='cv'>{e(c.get('value'))}</div>"
+            f"<div class='cb {c.get('color', 'green')}' style='height:{max(6, float(c.get('v', 0)) / mx * plot):.0f}px'></div></div>"
+            for c in cl)
+        ln = s.get("line")
+        line = ""
+        if ln:
+            line = (f"<div class='cline' style='bottom:{float(ln.get('v', 0)) / mx * plot:.0f}px'>"
+                    f"<span>{e(ln.get('text'))}</span></div>")
+        xs = "".join(f"<div class='cx'>{e(c.get('label'))}" + (f"<small>{e(c['tag'])}</small>" if c.get("tag") else "")
+                     + "</div>" for c in cl)
+        why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
+                f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
+                f"<div class='cw' style='height:{H}px'><div class='cols'>{bars}</div>{line}</div>"
+                f"<div class='cxs'>{xs}</div>{why}{GROW}")
     elif k == "takeaway":
         checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
