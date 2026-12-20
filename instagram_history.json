@@ -1711,6 +1711,14 @@
       "media_id": "18032125412873495",
       "kind": "skit",
       "slot": "evening"
+    },
+    {
+      "at": "2026-12-20T12:46:37.101013+09:00",
+      "item": "20261220_num-parental-leave-pay",
+      "title": "월급 400만 원, 육아휴직 1년 받는 돈은?",
+      "media_id": "17868510378694566",
+      "kind": "num",
+      "slot": "noon"
     }
   ]
 }
