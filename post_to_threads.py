@@ -281,7 +281,8 @@ def repeated_topic(client, text: str, recent_posts: list) -> str | None:
          "(같은 오해를 같은 이유로 반박, 같은 핵심 숫자·사례 재사용, 같은 비유면 같음. 넓은 주제(ETF, 연금)만 같은 건 다름) "
          "같으면 그 번호 하나만, 아니면 0 만 출력.")
     try:
-        m = re.search(r"\d+", claude_text(q, max_tokens=1000, client=client, model=JUDGE_MODEL))
+        # 2026-12-21: max_tokens 1000 → 4000. haiku-5-5 도 생각 토큰을 써서 1000이면 답 전에 끊김(14번 중 3번 '판정 실패')
+        m = re.search(r"\d+", claude_text(q, max_tokens=4000, client=client, model=JUDGE_MODEL))
         n = int(m.group()) if m else 0
     except Exception as e:
         print(f"소재 반복 판정 실패(그대로 진행): {e}")
@@ -2046,7 +2047,7 @@ def publish_diary_slot(data: dict) -> bool:
 
 # ── 반응 터진 글 재활용 (2026-11-09 사용자 결정: 하루 8개 + 재활용) ─────────────
 # 벤치마크(스레드 1만 명 사례): 반응 좋은 짧은 글을 다른 각도로 계속 다시 써서 같은 주제로 노출을 쌓음.
-# threads_stats.json·daily_threads_stats.json 에서 조회가 최근 중앙값의 3배(최소 40) 넘는 글을 골라
+# threads_stats.json·daily_threads_stats.json 에서 조회가 최근 중앙값의 3배(최소 25, 12/21 40→25) 넘는 글을 골라
 # 2일 뒤부터, 같은 원글은 7일 간격으로(12/3 4→7) 최대 3번까지 다른 각도로 새로 쓴다(같은 첫 문장·문장 금지).
 RECYCLE_ANGLES = [
     "그 오해를 하게 되는 흔한 상황 하나를 먼저 보여 주고(지어낸 내 경험담 말고 '보통 이럴 때'), 왜 아닌지 원리 한 가지로",
@@ -2084,11 +2085,17 @@ def pick_recycle(data: dict) -> dict | None:
     if not recent:
         return None
     med = sorted(recent)[len(recent) // 2]
-    bar = max(40, med * 3)
+    # 2026-12-21: 최소 40 → 25. 글당 중앙값이 9 안팎으로 내려와 12/14~12/20 최고 조회가 35 — 40을 넘는 글이 없어
+    # 14시 재활용 슬롯이 한 주 7번 중 6번 블로그·일기로 대신 나감. '중앙값 3배'(지금 ~27)가 실제 기준이 되게 함
+    bar = max(25, med * 3)
     done = data.get("recycled", [])
     best = None
     for p in posts:
         if p.get("kind", "").startswith("recycle"):
+            continue
+        # 2026-12-21: 기준을 25로 낮추며 사용자 수동 글(kind '?'·없음, 매매 영상 글 평균 30대)과 매매 일기는 제외 —
+        # 실제 매매 사건을 날짜 없이 다시 쓰면 지어낸 매매 이야기가 될 수 있음
+        if p.get("kind", "?") in ("", "?") or p.get("kind", "").startswith("diary"):
             continue
         if not (now - timedelta(days=30) <= p["_at"] <= now - timedelta(days=2)) or p["views"] < bar:
             continue
