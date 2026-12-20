@@ -73,18 +73,11 @@
     "https://ideas07576.tistory.com/400",
     "https://ideas07576.tistory.com/401",
     "https://ideas07576.tistory.com/402",
-    "https://ideas07576.tistory.com/403"
+    "https://ideas07576.tistory.com/403",
+    "https://ideas07576.tistory.com/404"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-21T20:48:13.772424+09:00",
-      "link": "https://ideas07576.tistory.com/335",
-      "title": "SK하이닉스 반토막 회복 기간 — 과거 3번, 2.6년·3.0년·7.6년",
-      "images": "20261021_2047",
-      "cover": "cream",
-      "reel_only": true
-    },
     {
       "at": "2026-10-22T20:48:33.177721+09:00",
       "link": "https://ideas07576.tistory.com/331",
@@ -554,6 +547,14 @@
       "link": "https://ideas07576.tistory.com/403",
       "title": "성과급 세금 계산 — 연봉 5천에 1,000만원이면 14.9%, 연봉 1억에 1억이면 35%가 세금",
       "images": "20261219_1904",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-20T19:10:27.792695+09:00",
+      "link": "https://ideas07576.tistory.com/404",
+      "title": "자녀세액공제 나이 9세 이상, 2명이면 55만원",
+      "images": "20261220_1910",
       "cover": "navy",
       "threads_only": true
     }
@@ -1719,6 +1720,14 @@
       "media_id": "17868510378694566",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-20T19:09:22.096501+09:00",
+      "item": "20261220_skit-glove-sell-fail",
+      "title": "장갑 끼고 매도 버튼 누른 직장인",
+      "media_id": "17901594183417962",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
