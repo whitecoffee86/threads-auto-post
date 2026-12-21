@@ -1728,6 +1728,14 @@
       "media_id": "17901594183417962",
       "kind": "skit",
       "slot": "evening"
+    },
+    {
+      "at": "2026-12-21T12:46:57.263265+09:00",
+      "item": "20261221_num-financial-income-tax",
+      "title": "이자·배당 1년 3천만 원, 세금 얼마 더 낼까?",
+      "media_id": "18156849355555104",
+      "kind": "num",
+      "slot": "noon"
     }
   ]
 }
