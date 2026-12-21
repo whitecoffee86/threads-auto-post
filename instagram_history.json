@@ -74,18 +74,11 @@
     "https://ideas07576.tistory.com/401",
     "https://ideas07576.tistory.com/402",
     "https://ideas07576.tistory.com/403",
-    "https://ideas07576.tistory.com/404"
+    "https://ideas07576.tistory.com/404",
+    "https://ideas07576.tistory.com/405"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-22T20:48:33.177721+09:00",
-      "link": "https://ideas07576.tistory.com/331",
-      "title": "QQQM 반도체 비중 얼마나 될까 — 상위 25개 중 28.7%, 내 계좌로는 12%",
-      "media_id": "18635431465002718",
-      "images": "20261022_2047",
-      "cover": "cream"
-    },
     {
       "at": "2026-10-23T20:49:13.065993+09:00",
       "link": "https://ideas07576.tistory.com/340",
@@ -555,6 +548,14 @@
       "link": "https://ideas07576.tistory.com/404",
       "title": "자녀세액공제 나이 9세 이상, 2명이면 55만원",
       "images": "20261220_1910",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-21T20:16:17.407806+09:00",
+      "link": "https://ideas07576.tistory.com/405",
+      "title": "금융소득종합과세 계산법 — 3천만원이면 연봉 5천 세금 11만원",
+      "images": "20261221_2016",
       "cover": "navy",
       "threads_only": true
     }
@@ -1736,6 +1737,14 @@
       "media_id": "18156849355555104",
       "kind": "num",
       "slot": "noon"
+    },
+    {
+      "at": "2026-12-21T20:15:11.526161+09:00",
+      "item": "20261221_skit-mom-forgot-stock",
+      "title": "엄마한테 수익률 질문받은 3년차 직장인",
+      "media_id": "18143472046724471",
+      "kind": "skit",
+      "slot": "evening"
     }
   ]
 }
