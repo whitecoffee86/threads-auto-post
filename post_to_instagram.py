@@ -1180,6 +1180,10 @@ def main():
             return
         print("오후 슬롯: 릴스만")
         return run_reel(h, "afternoon")
+    if noon and "noon" in REEL_SLOTS and not REEL_SLOTS.get("noon"):
+        # 2026-12-22 사용자 결정: 숫자 한 방 릴스 12/19~12/21 3편 연속 도달 0 → 점심 슬롯 끔(빈 목록)
+        print("점심 슬롯: 꺼져 있음(reel_slots.noon 빈 목록) — 건너뜀")
+        return
     if noon and REELS_PER_DAY >= 2:
         print("점심 슬롯: 릴스만")
         return run_noon(h)
