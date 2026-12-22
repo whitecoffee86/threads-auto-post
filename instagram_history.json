@@ -75,18 +75,11 @@
     "https://ideas07576.tistory.com/402",
     "https://ideas07576.tistory.com/403",
     "https://ideas07576.tistory.com/404",
-    "https://ideas07576.tistory.com/405"
+    "https://ideas07576.tistory.com/405",
+    "https://ideas07576.tistory.com/406"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-23T20:49:13.065993+09:00",
-      "link": "https://ideas07576.tistory.com/340",
-      "title": "유가 100달러 넘으면 주가는 — 넘은 뒤 6개월, 4번 중 3번 하락",
-      "images": "20261023_2047",
-      "cover": "navy",
-      "reel_only": true
-    },
     {
       "at": "2026-10-24T20:47:54.120333+09:00",
       "link": "https://ideas07576.tistory.com/341",
@@ -556,6 +549,14 @@
       "link": "https://ideas07576.tistory.com/405",
       "title": "금융소득종합과세 계산법 — 3천만원이면 연봉 5천 세금 11만원",
       "images": "20261221_2016",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-22T20:35:55.824229+09:00",
+      "link": "https://ideas07576.tistory.com/406",
+      "title": "기부금 세액공제 계산 — 100만원 기부하면 16만 5천원, 연봉 2,500만원 1인은 65만원 넘어야 돌려받는다",
+      "images": "20261222_2035",
       "cover": "navy",
       "threads_only": true
     }
