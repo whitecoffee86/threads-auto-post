@@ -36,8 +36,13 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
              v(숫자), color(coral|green|gold)}], max(선택, 꽉 찬 높이의 값, 기본 가장 큰 v), line{v, text}(선택, 점선 기준선),
              height(선택, 그림 높이 px, 기본 560), why(선택)
              — 세로 막대(예: 금리별 '진 비율'). 막대가 7개 안팎일 때 가로 막대보다 덜 길다. 기준선 글자는 선 위 왼쪽.
+  dots     : kicker, title, title_size(선택), groups[{label, value, n(점 개수), color}], note(선택, 작은 근거 글자), why(선택)
+             — 점 하나 = 1번. 묶음마다 같은 크기 점을 n개 그대로 찍어 횟수 차이를 눈으로 보게 한다(예: 1,158번 vs 3번).
   takeaway : title, checks[], foot, blog, quokka(선택)
+answer 에 cal{cells(글자열, u=오름·d=내림, 5칸씩 한 주), note(선택)} 를 주면 정답 밑에 월~금 달력 그림이 붙는다.
+color 에는 blue(국내 주식 앱의 '내림' 파랑)도 쓸 수 있다.
 guess 의 drop 은 from/to 없이 pct 만 줘도 된다(큰 숫자 하나만 보여 줄 때).
+compare 에 top(px)을 주면 제목을 그만큼 내린다(아래 여백이 많이 남을 때).
 compare·answer 에 tight: true 를 주면 막대 사이 간격을 줄인다(막대가 3개 이상이고 why 가 길 때).
 2장은 넘기지 않은 사람에게 다시 뜨는 자리라, 그 장만 봐도 궁금해지게 쓴다.
 """
@@ -100,7 +105,7 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .dark .bar .track{background:rgba(255,255,255,.08)}
 .light .bar .track{background:rgba(22,33,62,.07)}
 .bar .fill{height:100%;border-radius:24px;display:flex;align-items:center;justify-content:flex-end;padding-right:28px;font-size:46px;font-weight:900;color:#fff;min-width:210px}
-.coral{background:#ff5e5b}.green{background:#22b573}.gold{background:#ffb703}
+.blue{background:#4a86f7}.coral{background:#ff5e5b}.green{background:#22b573}.gold{background:#ffb703}
 .why{font-size:46px;font-weight:700;line-height:1.45;padding:30px 38px;border-radius:26px;word-break:keep-all}
 .dark .why{background:rgba(255,201,60,.14)}
 .light .why{background:rgba(255,94,91,.10)}
@@ -198,6 +203,19 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .cx{flex:1 1 0;min-width:0;text-align:center;font-size:36px;font-weight:900;line-height:1.1;white-space:nowrap;letter-spacing:-1px}
 .cx small{display:block;font-size:26px;font-weight:800;margin-top:8px;white-space:normal;word-break:keep-all;line-height:1.2}
 .dark .cx small{color:#ffc93c}.light .cx small{color:#ff5e5b}
+.cal{margin-top:34px}
+.cal .cr{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:14px}
+.cal .ch{font-size:34px;font-weight:800;text-align:center;opacity:.75}
+.cal .cc{height:100px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:58px}
+.cal .cc.u{background:rgba(255,94,91,.30)}.cal .cc.d{background:#4a86f7}
+.light .cal .cc.u{background:rgba(255,94,91,.18)}
+.note{font-size:32px;font-weight:700;opacity:.75;line-height:1.4;word-break:keep-all;margin-top:14px}
+.dg{margin-top:44px}
+.dg .dl{display:flex;justify-content:space-between;align-items:baseline;font-size:48px;font-weight:800;margin-bottom:18px}
+.dg .dl b{font-size:76px;font-weight:900;letter-spacing:-2px;line-height:1}
+.dg .dw{display:grid;grid-template-columns:repeat(52,12px);justify-content:space-between;row-gap:5px}
+.dg .dw i{display:block;width:12px;height:12px;border-radius:50%}
+.dots+.note,.dots+.why{margin-top:40px}
 """
 
 GROW = "<div class='grow'></div>"
@@ -280,6 +298,12 @@ def slide(s, n, total):
                   f"<div class='t' style='right:0'>{e(t.get('to'))}</div></div><div class='grow'></div>")
         if not tl and s.get("stack"):
             tl = stack_html(s["stack"], s.get("scale")) + "<div class='grow'></div>"
+        if not tl and s.get("cal"):
+            c = s["cal"]
+            head = "".join(f"<div class='ch'>{d}</div>" for d in "월화수목금")
+            cells = "".join(f"<div class='cc {x}'>{'😨' if x == 'd' else '🙂'}</div>" for x in c.get("cells", "") if x in "ud")
+            nt = f"<div class='note'>{e(c['note'])}</div>" if c.get("note") else ""
+            tl = f"<div class='cal'><div class='cr'>{head}</div><div class='cr'>{cells}</div>{nt}</div><div class='grow'></div>"
         if not tl and s.get("bars"):
             tl = (f"<div class='{'tight' if s.get('tight') else ''}'><div class='bars'>{bars_html(s['bars'])}</div></div>"
                   f"<div class='grow'></div>")
@@ -294,7 +318,7 @@ def slide(s, n, total):
                 f"<div class='sub' style='margin-top:26px'>{e(s.get('sub'))}</div><div class='grow'></div>")
     elif k == "compare":
         bars = bars_html(s.get("bars", []))
-        body = (f"<div class='{'tight' if s.get('tight') else ''}'><div class='title' style='font-size:68px'>{e(s.get('title'))}</div>"
+        body = (f"<div class='{'tight' if s.get('tight') else ''}' style='margin-top:{int(s.get('top', 0))}px'><div class='title' style='font-size:68px'>{e(s.get('title'))}</div>"
                 f"<div class='sub' style='margin-top:18px'>{e(s.get('sub'))}</div>"
                 f"<div class='bars'>{bars}</div><div class='why'>{e(s.get('why'))}</div></div>")
     elif k == "steps":
@@ -420,6 +444,16 @@ def slide(s, n, total):
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"<div class='cw' style='height:{H}px'><div class='cols'>{bars}</div>{line}</div>"
                 f"<div class='cxs'>{xs}</div>{why}{GROW}")
+    elif k == "dots":
+        gs = "".join(
+            f"<div class='dg'><div class='dl'><span>{e(g.get('label'))}</span><b>{e(g.get('value'))}</b></div>"
+            f"<div class='dw'>{('<i class=' + chr(39) + g.get('color', 'blue') + chr(39) + '></i>') * int(g.get('n', 0))}</div></div>"
+            for g in s.get("groups", []))
+        note = f"<div class='note'>{e(s['note'])}</div>" if s.get("note") else ""
+        why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
+                f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
+                f"<div class='dots'>{gs}</div>{note}{why}{GROW}")
     elif k == "takeaway":
         checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
