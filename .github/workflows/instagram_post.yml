@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main   # 2026-11-11: 예약 실행이 트리거 시점 커밋(옛 발행 기록)을 받아 릴스 간격 가드를 지나침 → 실행 시점 최신 main
+          ref: test-opus-5-6   # 2026-11-11: 예약 실행이 트리거 시점 커밋(옛 발행 기록)을 받아 릴스 간격 가드를 지나침 → 실행 시점 최신 main
 
       - uses: actions/setup-python@v5
         with:
@@ -76,7 +76,8 @@ jobs:
           IG_POST_URL: ${{ inputs.post_url }}
           IG_REEL_TEST: ${{ inputs.reel_test && '1' || '0' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python post_to_instagram.py
+        run: |
+          python -c "import post_to_instagram as p; assert p.DRY_RUN; print(p.MODEL); p.render_threads_only(p.load_history())"
 
       - name: 테스트 결과 이미지 보관
         if: always()
