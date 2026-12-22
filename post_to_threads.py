@@ -73,7 +73,7 @@ KST = timezone(timedelta(hours=9))
 # ③ effort 로 생각 깊이 조절(분류·짧은 판정은 low). output_config 는 SDK 버전과 무관하게 extra_body 로 보냄.
 # 2026-12-11 크레딧 소진이 빨라져서: 본문도 effort low(짧은 글이라 깊게 생각할 필요 없음),
 # 번호 하나만 고르는 판정(소재 반복)은 싼 모델(JUDGE_MODEL)로.
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-6"  # 2026-12-22 opus-5-5 → opus-5-6 (사용자 요청, 호출 방식·단가 동일)
 JUDGE_MODEL = "claude-haiku-5-5"
 
 
