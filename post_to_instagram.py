@@ -45,7 +45,7 @@ IMAGES_ROOT = Path("ig_images")
 REPO = "whitecoffee86/threads-auto-post"
 BRANCH = "main"
 GRAPH = "https://graph.instagram.com"
-MODEL = "claude-opus-5-5"  # 2026-12-08 opus-4-5 → opus-5-5 (아래 claude_text 참고)
+MODEL = "claude-opus-5-6"  # 2026-12-22 opus-5-5 → opus-5-6 (사용자 요청, 호출 방식은 아래 claude_text 그대로)
 # ── Claude 호출 (2026-12-08 claude-opus-4-5 → claude-opus-5-5) ─────────────
 # opus-4-5 는 2027-01-22 지원 종료 예정(실행 로그 경고). opus-5-5 는 생각(thinking)이 항상 켜져 있어서
 # ① 응답 맨 앞에 thinking 블록이 올 수 있음 → text 블록만 모아 씀 ② max_tokens 가 생각+답을 함께 세므로 넉넉히
