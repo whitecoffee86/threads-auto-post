@@ -76,18 +76,11 @@
     "https://ideas07576.tistory.com/403",
     "https://ideas07576.tistory.com/404",
     "https://ideas07576.tistory.com/405",
-    "https://ideas07576.tistory.com/406"
+    "https://ideas07576.tistory.com/406",
+    "https://ideas07576.tistory.com/407"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-24T20:47:54.120333+09:00",
-      "link": "https://ideas07576.tistory.com/341",
-      "title": "유가 환율 관계 — 유가 30% 넘게 오른 9번, 환율은 5번 내렸다",
-      "media_id": "17938104684127744",
-      "images": "20261024_2047",
-      "cover": "navy"
-    },
     {
       "at": "2026-10-25T20:47:16.558636+09:00",
       "link": "https://ideas07576.tistory.com/342",
@@ -557,6 +550,14 @@
       "link": "https://ideas07576.tistory.com/406",
       "title": "기부금 세액공제 계산 — 100만원 기부하면 16만 5천원, 연봉 2,500만원 1인은 65만원 넘어야 돌려받는다",
       "images": "20261222_2035",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-23T20:02:29.548860+09:00",
+      "link": "https://ideas07576.tistory.com/407",
+      "title": "중소기업 소득세 감면 계산 — 연봉 5천이면 1년 177만원, 연봉 3천은 세금 53만원이 0원으로",
+      "images": "20261223_2002",
       "cover": "navy",
       "threads_only": true
     }
@@ -1752,6 +1753,14 @@
       "item": "20261222_skit-ai-comfort",
       "title": "AI한테 계좌 분석 맡겼다가 위로받은 직장인",
       "media_id": "18121506863039510",
+      "kind": "skit",
+      "slot": "evening"
+    },
+    {
+      "at": "2026-12-23T20:00:56.939771+09:00",
+      "item": "20261223_skit-eve-nasdaq-date",
+      "title": "크리스마스이브에 데이트 있냐고 추궁당한 직장인",
+      "media_id": "17975894388200596",
       "kind": "skit",
       "slot": "evening"
     }
