@@ -77,18 +77,11 @@
     "https://ideas07576.tistory.com/404",
     "https://ideas07576.tistory.com/405",
     "https://ideas07576.tistory.com/406",
-    "https://ideas07576.tistory.com/407"
+    "https://ideas07576.tistory.com/407",
+    "https://ideas07576.tistory.com/408"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-25T20:47:16.558636+09:00",
-      "link": "https://ideas07576.tistory.com/342",
-      "title": "유가 100달러 지속 기간 — 고점까지 중간값 2개월, 고점 1년 뒤 4번 모두 하락",
-      "images": "20261025_2046",
-      "cover": "cream",
-      "reel_only": true
-    },
     {
       "at": "2026-10-26T19:08:53.196316+09:00",
       "link": "https://ideas07576.tistory.com/343",
@@ -558,6 +551,14 @@
       "link": "https://ideas07576.tistory.com/407",
       "title": "중소기업 소득세 감면 계산 — 연봉 5천이면 1년 177만원, 연봉 3천은 세금 53만원이 0원으로",
       "images": "20261223_2002",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-24T20:30:09.392529+09:00",
+      "link": "https://ideas07576.tistory.com/408",
+      "title": "60대 순자산 중위값 — 2억 5,570만원, 꺼내 쓸 금융자산은 4,500만원",
+      "images": "20261224_2030",
       "cover": "navy",
       "threads_only": true
     }
