@@ -38,6 +38,11 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
              — 세로 막대(예: 금리별 '진 비율'). 막대가 7개 안팎일 때 가로 막대보다 덜 길다. 기준선 글자는 선 위 왼쪽.
   dots     : kicker, title, title_size(선택), groups[{label, value, n(점 개수), color}], note(선택, 작은 근거 글자), why(선택)
              — 점 하나 = 1번. 묶음마다 같은 크기 점을 n개 그대로 찍어 횟수 차이를 눈으로 보게 한다(예: 1,158번 vs 3번).
+  line     : kicker, title, title_size(선택), line{points[{x(0~1, 시간 비율), v(숫자), label(값 글자), tag(점 옆 작은 글자,
+             선택), at(글자 자리: up|down|left|right, 기본 up), dx·dy(글자 미세 이동 px, 선택), color(coral|green|gold|blue, 선택)}], base{v, text}(선택, 점선
+             기준선), lo·hi(선택, 세로 범위), h(선택, 그림 높이 px, 기본 480)}, note(선택), why(선택)
+             — 꺾은선(예: 산 뒤 올랐다가 빠진 흐름). 기준선 위 구간은 초록, 아래 구간은 코랄로 칠한다.
+             answer 에 line: {...} 를 주면 정답 밑에 같은 그림이 붙는다.
   takeaway : title, checks[], foot, blog, quokka(선택)
 answer 에 cal{cells(글자열, u=오름·d=내림, 5칸씩 한 주), note(선택)} 를 주면 정답 밑에 월~금 달력 그림이 붙는다.
 color 에는 blue(국내 주식 앱의 '내림' 파랑)도 쓸 수 있다.
@@ -216,6 +221,11 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .dg .dw{display:grid;grid-template-columns:repeat(52,12px);justify-content:space-between;row-gap:5px}
 .dg .dw i{display:block;width:12px;height:12px;border-radius:50%}
 .dots+.note,.dots+.why{margin-top:40px}
+.lnw{position:relative;margin:56px 0 10px}
+.lnw svg{position:absolute;inset:0;overflow:visible}
+.lnw .lb{position:absolute;white-space:nowrap;font-size:46px;font-weight:900;line-height:1.1;letter-spacing:-1px}
+.lnw .lb small{display:block;font-size:31px;font-weight:800;opacity:.75;margin-top:4px;letter-spacing:0}
+.lnw .bt{position:absolute;right:0;font-size:32px;font-weight:800;opacity:.75;white-space:nowrap}
 """
 
 GROW = "<div class='grow'></div>"
@@ -258,6 +268,49 @@ def stack_html(rows, scale=None):
     return f"<div class='stk'>{''.join(out)}</div>"
 
 
+LINE_COLORS = {"coral": "#ff5e5b", "green": "#22b573", "gold": "#ffb703", "blue": "#4a86f7"}
+
+
+def line_html(ln):
+    W, H = 896, int(ln.get("h", 480))
+    pts = ln.get("points", [])
+    vs = [float(p.get("v", 0)) for p in pts] or [0]
+    base = ln.get("base") or {}
+    allv = vs + ([float(base["v"])] if "v" in base else [])
+    lo, hi = float(ln.get("lo", min(allv))), float(ln.get("hi", max(allv)))
+    rng = (hi - lo) or 1
+
+    def xy(p):
+        return 30 + float(p.get("x", 0)) * (W - 60), H - (float(p.get("v", 0)) - lo) / rng * H
+    xs = [xy(p) for p in pts]
+    path = " ".join(f"{x:.1f},{y:.1f}" for x, y in xs)
+    svg = ""
+    if "v" in base and xs:
+        by = H - (float(base["v"]) - lo) / rng * H
+        area = f"{xs[0][0]:.1f},{by:.1f} {path} {xs[-1][0]:.1f},{by:.1f}"
+        uid = f"c{abs(hash(path)) % 10 ** 8}"
+        svg += (f"<clipPath id='{uid}u'><rect x='0' y='-20' width='{W}' height='{by + 20:.1f}'/></clipPath>"
+                f"<clipPath id='{uid}d'><rect x='0' y='{by:.1f}' width='{W}' height='{H + 40 - by:.1f}'/></clipPath>"
+                f"<polygon points='{area}' fill='#22b573' opacity='.30' clip-path='url(#{uid}u)'/>"
+                f"<polygon points='{area}' fill='#ff5e5b' opacity='.38' clip-path='url(#{uid}d)'/>"
+                f"<line x1='0' x2='{W}' y1='{by:.1f}' y2='{by:.1f}' stroke='currentColor' stroke-width='4' "
+                f"stroke-dasharray='14 12' opacity='.55'/>")
+    svg += (f"<polyline points='{path}' fill='none' stroke='currentColor' stroke-width='10' "
+            f"stroke-linejoin='round' stroke-linecap='round'/>")
+    labs = ""
+    for p, (x, y) in zip(pts, xs):
+        c = LINE_COLORS.get(p.get("color", ""), "currentColor")
+        svg += f"<circle cx='{x:.1f}' cy='{y:.1f}' r='17' fill='{c}' stroke='currentColor' stroke-width='6'/>"
+        tf = {"up": (x, y - 30, "-50%,-100%"), "down": (x, y + 30, "-50%,0"), "left": (x - 34, y, "-100%,-50%"),
+              "right": (x + 34, y, "0,-50%")}[p.get("at", "up")]
+        tag = f"<small>{e(p['tag'])}</small>" if p.get("tag") else ""
+        labs += (f"<div class='lb' style='left:{tf[0] + float(p.get('dx', 0)):.0f}px;top:{tf[1] + float(p.get('dy', 0)):.0f}px;transform:translate({tf[2]})'>"
+                 f"{e(p.get('label'))}{tag}</div>")
+    if base.get("text"):
+        labs += f"<div class='bt' style='top:{H - (float(base['v']) - lo) / rng * H - 50:.0f}px'>{e(base['text'])}</div>"
+    return f"<div class='lnw' style='width:{W}px;height:{H}px'><svg viewBox='0 0 {W} {H}'>{svg}</svg>{labs}</div>"
+
+
 def top(n, total):
     return f"<div class='top'><span class='brand'>🌱 주식농사</span><span class='pg'>{n} / {total}</span></div>"
 
@@ -298,6 +351,9 @@ def slide(s, n, total):
                   f"<div class='t' style='right:0'>{e(t.get('to'))}</div></div><div class='grow'></div>")
         if not tl and s.get("stack"):
             tl = stack_html(s["stack"], s.get("scale")) + "<div class='grow'></div>"
+        if not tl and s.get("line"):
+            nt = f"<div class='note' style='margin-top:44px'>{e(s['line']['note'])}</div>" if s["line"].get("note") else ""
+            tl = line_html(s["line"]) + nt + "<div class='grow'></div>"
         if not tl and s.get("cal"):
             c = s["cal"]
             head = "".join(f"<div class='ch'>{d}</div>" for d in "월화수목금")
@@ -454,6 +510,12 @@ def slide(s, n, total):
         body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"<div class='dots'>{gs}</div>{note}{why}{GROW}")
+    elif k == "line":
+        note = f"<div class='note' style='margin-top:44px'>{e(s['note'])}</div>" if s.get("note") else ""
+        why = f"<div class='why' style='margin-top:40px'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
+                f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
+                f"{line_html(s.get('line') or {})}{note}{why}{GROW}")
     elif k == "takeaway":
         checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
