@@ -78,18 +78,11 @@
     "https://ideas07576.tistory.com/405",
     "https://ideas07576.tistory.com/406",
     "https://ideas07576.tistory.com/407",
-    "https://ideas07576.tistory.com/408"
+    "https://ideas07576.tistory.com/408",
+    "https://ideas07576.tistory.com/409"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-26T19:08:53.196316+09:00",
-      "link": "https://ideas07576.tistory.com/343",
-      "title": "미국 중간선거 주가 — 선거일에 산 S&P500, 1년 뒤 19번 모두 올랐다",
-      "media_id": "18133056136822864",
-      "images": "20261026_1908",
-      "cover": "cream"
-    },
     {
       "at": "2026-10-27T20:48:00.768329+09:00",
       "link": "https://ideas07576.tistory.com/344",
@@ -559,6 +552,14 @@
       "link": "https://ideas07576.tistory.com/408",
       "title": "60대 순자산 중위값 — 2억 5,570만원, 꺼내 쓸 금융자산은 4,500만원",
       "images": "20261224_2030",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-25T20:10:29.038501+09:00",
+      "link": "https://ideas07576.tistory.com/409",
+      "title": "미국 금리 인상 환율 — 첫 인상 1년 뒤 원달러 환율은 7번 중 4번 내렸다",
+      "images": "20261225_2010",
       "cover": "navy",
       "threads_only": true
     }
@@ -1770,6 +1771,14 @@
       "item": "20261224_skit-coffee-to-etf",
       "title": "커피 끊고 ETF 산 직장인의 3일 차",
       "media_id": "18138851713774464",
+      "kind": "skit",
+      "slot": "evening"
+    },
+    {
+      "at": "2026-12-25T20:09:04.593059+09:00",
+      "item": "20261225_skit-blind-date-stock",
+      "title": "소개팅에서 주식 얘기 참다가 터진 직장인",
+      "media_id": "18200541211394014",
       "kind": "skit",
       "slot": "evening"
     }
