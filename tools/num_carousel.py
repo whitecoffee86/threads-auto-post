@@ -47,6 +47,8 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
 answer 에 cal{cells(글자열, u=오름·d=내림, 5칸씩 한 주), note(선택)} 를 주면 정답 밑에 월~금 달력 그림이 붙는다.
 color 에는 blue(국내 주식 앱의 '내림' 파랑)도 쓸 수 있다.
 guess 의 drop 은 from/to 없이 pct 만 줘도 된다(큰 숫자 하나만 보여 줄 때).
+guess 에 note 를 주면 보기 밑에 작은 글자로 비교 조건을 한 줄 붙인다(조건을 빼면 오답이 정답처럼 보일 때).
+guess 의 drop 에 mid 를 주면 두 칩 사이 화살표 대신 그 글자를 쓴다(예: vs).
 compare 에 top(px)을 주면 제목을 그만큼 내린다(아래 여백이 많이 남을 때).
 compare·answer 에 tight: true 를 주면 막대 사이 간격을 줄인다(막대가 3개 이상이고 why 가 길 때).
 2장은 넘기지 않은 사람에게 다시 뜨는 자리라, 그 장만 봐도 궁금해지게 쓴다.
@@ -332,10 +334,11 @@ def slide(s, n, total):
             drop = f"<div class='pct'>{e(d.get('pct'))}</div>"
             if d.get("from") and d.get("to"):
                 drop += (f"<div class='drop'><span class='chip a'>{e(d['from'])}</span>"
-                         f"<span class='arrow'>→</span><span class='chip b'>{e(d['to'])}</span></div>")
+                         f"<span class='arrow'>{e(d.get('mid') or '→')}</span><span class='chip b'>{e(d['to'])}</span></div>")
         opts = "".join(f"<div class='opt'>{e(o)}</div>" for o in s.get("options", []))
+        nt = f"<div class='sub' style='margin-top:30px;font-size:34px'>{e(s['note'])}</div>" if s.get("note") else ""
         body = (f"<div class='grow' style='flex:.12'></div><div class='kicker'>{e(s.get('kicker'))}</div>{drop}"
-                f"<div class='question'>{e(s.get('question'))}</div><div class='opts'>{opts}</div>{GROW}")
+                f"<div class='question'>{e(s.get('question'))}</div><div class='opts'>{opts}</div>{nt}{GROW}")
     elif k == "answer":
         tl = ""
         t = s.get("timeline")
