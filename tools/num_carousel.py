@@ -43,7 +43,11 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
              기준선), lo·hi(선택, 세로 범위), h(선택, 그림 높이 px, 기본 480)}, note(선택), why(선택)
              — 꺾은선(예: 산 뒤 올랐다가 빠진 흐름). 기준선 위 구간은 초록, 아래 구간은 코랄로 칠한다.
              answer 에 line: {...} 를 주면 정답 밑에 같은 그림이 붙는다.
+  table    : kicker, title, title_size(선택), head[열 이름], rows[{cells[글자…], hl(true면 강조 줄)}], big_col(선택, 크게 쓸 열
+             번호, 0부터, 기본 1), why(선택) — 줄무늬 표(예: 연봉별 실수령액). 첫 열은 왼쪽, 나머지는 오른쪽 정렬. 8줄까지.
   takeaway : title, checks[], foot, blog, quokka(선택)
+answer 에 receipt{title, rows[{label, value, minus(true면 빨간 글자)}], total{label, value}} 를 주면 정답 밑에 흰 종이
+명세서 그림이 붙는다(예: 오른 월급에서 세금·보험료를 빼고 통장에 남는 돈).
 answer 에 cal{cells(글자열, u=오름·d=내림, 5칸씩 한 주), note(선택)} 를 주면 정답 밑에 월~금 달력 그림이 붙는다.
 color 에는 blue(국내 주식 앱의 '내림' 파랑)도 쓸 수 있다.
 guess 의 drop 은 from/to 없이 pct 만 줘도 된다(큰 숫자 하나만 보여 줄 때).
@@ -197,7 +201,7 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .dark .sk .sg.mute{background:repeating-linear-gradient(135deg,rgba(255,246,230,.24) 0 16px,rgba(255,246,230,.12) 16px 32px);color:#fff6e6}
 .light .sk .sg.mute{background:repeating-linear-gradient(135deg,rgba(22,33,62,.17) 0 16px,rgba(22,33,62,.08) 16px 32px);color:#16213e}
 .sk .skn{font-size:32px;font-weight:700;opacity:.75;margin-top:12px;word-break:keep-all}
-.cw{position:relative;margin:50px 0 0}
+.cw{position:relative;margin:50px 0 0;flex:none}
 .cols{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:18px;height:100%}
 .col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:100%}
 .col .cv{font-size:38px;font-weight:900;margin-bottom:10px;white-space:nowrap;letter-spacing:-1px}
@@ -216,6 +220,26 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .cal .cc{height:100px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:58px}
 .cal .cc.u{background:rgba(255,94,91,.30)}.cal .cc.d{background:#4a86f7}
 .light .cal .cc.u{background:rgba(255,94,91,.18)}
+.rc{margin-top:46px;background:#fffdf8;color:#16213e;border-radius:26px 26px 0 0;padding:34px 46px 46px;position:relative}
+.rc:after{content:'';position:absolute;left:0;right:0;bottom:-23px;height:24px;background:linear-gradient(135deg,#fffdf8 12px,transparent 0) 0 0/24px 24px repeat-x,linear-gradient(-135deg,#fffdf8 12px,transparent 0) 0 0/24px 24px repeat-x}
+.light .rc{box-shadow:0 -4px 0 rgba(22,33,62,.12),0 0 0 3px rgba(22,33,62,.08)}
+.rc .rt{font-size:36px;font-weight:800;text-align:center;opacity:.7;padding-bottom:20px;margin-bottom:14px;border-bottom:4px dashed rgba(22,33,62,.28)}
+.rc .rr{display:flex;justify-content:space-between;align-items:baseline;font-size:46px;font-weight:700;padding:11px 0;white-space:nowrap}
+.rc .rr b{font-weight:900}
+.rc .rr.minus b{color:#e5413e}
+.rc .rr.tot{margin-top:14px;padding-top:24px;border-top:4px dashed rgba(22,33,62,.28);font-size:52px;font-weight:900}
+.rc .rr.tot b{font-size:66px;color:#149a5d;letter-spacing:-2px}
+.tb{width:100%;border-collapse:separate;border-spacing:0;margin:30px 0 32px}
+.tb th{font-size:33px;font-weight:800;opacity:.7;padding:0 30px 14px;text-align:right;white-space:nowrap}
+.tb td{font-size:43px;font-weight:700;padding:0 30px;height:69px;text-align:right;white-space:nowrap}
+.tb th:first-child,.tb td:first-child{text-align:left}
+.tb td.bc{font-size:52px;font-weight:900;letter-spacing:-1px}
+.tb tr td:first-child{border-radius:20px 0 0 20px}.tb tr td:last-child{border-radius:0 20px 20px 0}
+.light .tb tbody tr:nth-child(odd) td{background:rgba(22,33,62,.055)}
+.dark .tb tbody tr:nth-child(odd) td{background:rgba(255,246,230,.07)}
+.light .tb tbody tr.hl td{background:#ff5e5b;color:#fff}
+.dark .tb tbody tr.hl td{background:#ffc93c;color:#16213e}
+.tb+.why{font-size:42px}
 .note{font-size:32px;font-weight:700;opacity:.75;line-height:1.4;word-break:keep-all;margin-top:14px}
 .dg{margin-top:44px}
 .dg .dl{display:flex;justify-content:space-between;align-items:baseline;font-size:48px;font-weight:800;margin-bottom:18px}
@@ -238,6 +262,11 @@ document.querySelectorAll('.fit').forEach(el=>{
   const ps=getComputedStyle(el.parentElement);
   const max=el.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight) - (el.dataset.pad?parseFloat(el.dataset.pad):0);
   while(el.scrollWidth>max && s>40){s-=4;el.style.fontSize=s+'px'}
+});
+document.querySelectorAll('.foot').forEach(f=>{  // 작은 글씨가 길어지면 블로그 줄·쿼카를 위로
+  const up=f.offsetHeight+58+16-140;
+  if(up>0){const b=f.parentElement.querySelector('.blog'),q=f.parentElement.querySelector('.qs');
+    if(b)b.style.marginBottom=up+'px'; if(q)q.style.bottom=(150+up)+'px'}
 });
 """
 
@@ -363,6 +392,14 @@ def slide(s, n, total):
             cells = "".join(f"<div class='cc {x}'>{'😨' if x == 'd' else '🙂'}</div>" for x in c.get("cells", "") if x in "ud")
             nt = f"<div class='note'>{e(c['note'])}</div>" if c.get("note") else ""
             tl = f"<div class='cal'><div class='cr'>{head}</div><div class='cr'>{cells}</div>{nt}</div><div class='grow'></div>"
+        if not tl and s.get("receipt"):
+            r = s["receipt"]
+            rr = "".join(f"<div class='rr{' minus' if x.get('minus') else ''}'><span>{e(x.get('label'))}</span>"
+                         f"<b>{e(x.get('value'))}</b></div>" for x in r.get("rows", []))
+            t0 = r.get("total") or {}
+            tl = (f"<div class='rc'><div class='rt'>{e(r.get('title'))}</div>{rr}"
+                  f"<div class='rr tot'><span>{e(t0.get('label'))}</span><b>{e(t0.get('value'))}</b></div></div>"
+                  f"<div class='grow'></div>")
         if not tl and s.get("bars"):
             tl = (f"<div class='{'tight' if s.get('tight') else ''}'><div class='bars'>{bars_html(s['bars'])}</div></div>"
                   f"<div class='grow'></div>")
@@ -519,6 +556,17 @@ def slide(s, n, total):
         body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"{line_html(s.get('line') or {})}{note}{why}{GROW}")
+    elif k == "table":
+        bc = int(s.get("big_col", 1))
+        th = "".join(f"<th>{e(x)}</th>" for x in s.get("head", []))
+        trs = "".join(
+            f"<tr class='{'hl' if r.get('hl') else ''}'>"
+            + "".join(f"<td class='{'bc' if i == bc else ''}'>{e(c)}</td>" for i, c in enumerate(r.get("cells", [])))
+            + "</tr>" for r in s.get("rows", []))
+        why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.8'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
+                f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
+                f"<table class='tb'><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>{why}{GROW}")
     elif k == "takeaway":
         checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
