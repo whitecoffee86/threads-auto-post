@@ -79,18 +79,11 @@
     "https://ideas07576.tistory.com/406",
     "https://ideas07576.tistory.com/407",
     "https://ideas07576.tistory.com/408",
-    "https://ideas07576.tistory.com/409"
+    "https://ideas07576.tistory.com/409",
+    "https://ideas07576.tistory.com/410"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-27T20:48:00.768329+09:00",
-      "link": "https://ideas07576.tistory.com/344",
-      "title": "미국 대통령 임기 주가 사이클 — 2년차 중간값 +1.1%, 3년차는 19번 중 17번 상승",
-      "images": "20261027_2047",
-      "cover": "navy",
-      "reel_only": true
-    },
     {
       "at": "2026-10-28T19:03:59.459056+09:00",
       "link": "https://ideas07576.tistory.com/336",
@@ -560,6 +553,14 @@
       "link": "https://ideas07576.tistory.com/409",
       "title": "미국 금리 인상 환율 — 첫 인상 1년 뒤 원달러 환율은 7번 중 4번 내렸다",
       "images": "20261225_2010",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-26T19:42:31.450576+09:00",
+      "link": "https://ideas07576.tistory.com/410",
+      "title": "연봉 실수령액 표 — 연봉 5천 월 356만원, 1억은 654만원으로 78.5%만 손에 쥔다",
+      "images": "20261226_1942",
       "cover": "navy",
       "threads_only": true
     }
@@ -1779,6 +1780,14 @@
       "item": "20261225_skit-blind-date-stock",
       "title": "소개팅에서 주식 얘기 참다가 터진 직장인",
       "media_id": "18200541211394014",
+      "kind": "skit",
+      "slot": "evening"
+    },
+    {
+      "at": "2026-12-26T19:40:38.341877+09:00",
+      "item": "20261226_skit-typo-stock",
+      "title": "3시간 분석한 종목 말고 실수로 산 종목만 오른 직장인",
+      "media_id": "18123519422002366",
       "kind": "skit",
       "slot": "evening"
     }
