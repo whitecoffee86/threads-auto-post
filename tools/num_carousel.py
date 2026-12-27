@@ -45,6 +45,9 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
              answer 에 line: {...} 를 주면 정답 밑에 같은 그림이 붙는다.
   table    : kicker, title, title_size(선택), head[열 이름], rows[{cells[글자…], hl(true면 강조 줄)}], big_col(선택, 크게 쓸 열
              번호, 0부터, 기본 1), why(선택) — 줄무늬 표(예: 연봉별 실수령액). 첫 열은 왼쪽, 나머지는 오른쪽 정렬. 8줄까지.
+  rank     : kicker, title, title_size(선택), h(선택, 줄 높이 px, 기본 650), split(선택, 여기까지 초록, 기본 50), rows[{pos(1~100, 앞에서
+             몇 번째), label(굵은 글자), note(선택, 옆 작은 글자), hl(true면 강조)}], note(선택), why(선택)
+             — 세로로 세운 100명 줄(위=맨 앞). 위치는 pos 에 비례하고, 글자가 붙으면 아래로 밀어 선으로 잇는다(예: 연봉 순서).
   takeaway : title, checks[], foot, blog, quokka(선택)
 answer 에 receipt{title, rows[{label, value, minus(true면 빨간 글자)}], total{label, value}} 를 주면 정답 밑에 흰 종이
 명세서 그림이 붙는다(예: 오른 월급에서 세금·보험료를 빼고 통장에 남는 돈).
@@ -252,6 +255,14 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .lnw .lb{position:absolute;white-space:nowrap;font-size:46px;font-weight:900;line-height:1.1;letter-spacing:-1px}
 .lnw .lb small{display:block;font-size:31px;font-weight:800;opacity:.75;margin-top:4px;letter-spacing:0}
 .lnw .bt{position:absolute;right:0;font-size:32px;font-weight:800;opacity:.75;white-space:nowrap}
+.rk{position:relative;margin:44px 0 38px;flex:none}
+.rk svg{position:absolute;inset:0;overflow:visible}
+.rk .rp{position:absolute;left:0;width:190px;text-align:right;font-size:40px;font-weight:900;line-height:1;white-space:nowrap;transform:translateY(-50%)}
+.rk .rv{position:absolute;left:372px;font-size:46px;font-weight:900;line-height:1;letter-spacing:-1px;white-space:nowrap;transform:translateY(-50%)}
+.rk .rv small{font-size:32px;font-weight:800;opacity:.75;margin-left:14px;letter-spacing:0}
+.rk .rv.hl{padding:12px 24px;border-radius:20px;margin-left:-24px;background:#ff5e5b;color:#fff}
+.dark .rk .rv.hl{background:#ffc93c;color:#16213e}.rk .rv.hl small{opacity:.9}
+.rk+.why{font-size:40px}
 """
 
 GROW = "<div class='grow'></div>"
@@ -340,6 +351,36 @@ def line_html(ln):
     if base.get("text"):
         labs += f"<div class='bt' style='top:{H - (float(base['v']) - lo) / rng * H - 50:.0f}px'>{e(base['text'])}</div>"
     return f"<div class='lnw' style='width:{W}px;height:{H}px'><svg viewBox='0 0 {W} {H}'>{svg}</svg>{labs}</div>"
+
+
+def rank_html(s):
+    W, H, X = 896, int(s.get("h", 650)), 246  # X = 줄(막대)의 가운데
+    gap = 58
+    rows = sorted(s.get("rows", []), key=lambda r: float(r.get("pos", 0)))
+    ys = [(float(r.get("pos", 0)) - .5) / 100 * H for r in rows]
+    need = [gap + (15 if i and (rows[i].get("hl") or rows[i - 1].get("hl")) else 0) for i in range(len(rows))]
+    lab = []
+    for y, g in zip(ys, need):  # 글자끼리 겹치지 않게 아래로 민다(강조 칩 위아래는 조금 더)
+        lab.append(max(y, lab[-1] + g) if lab else max(y, 0))
+    if lab and lab[-1] > H:  # 끝을 넘으면 뒤에서부터 다시 올린다
+        lab[-1] = H
+        for i in range(len(lab) - 2, -1, -1):
+            lab[i] = min(lab[i], lab[i + 1] - need[i + 1])
+    split = float(s.get("split", 50))
+    svg = "".join(f"<rect x='{X - 22}' y='{(i + .16) / 100 * H:.1f}' width='44' height='{H / 100 * .68:.1f}' rx='2.4' "
+                  f"fill='{'#22b573' if i < split else 'currentColor'}' opacity='{1 if i < split else .28}'/>"
+                  for i in range(100))
+    out = ""
+    for r, y, ly in zip(rows, ys, lab):
+        hl = " hl" if r.get("hl") else ""
+        svg += (f"<polyline points='{X + 26},{y:.1f} {X + 58},{y:.1f} {X + 88},{ly:.1f} {X + 108},{ly:.1f}' fill='none' "
+                f"stroke='currentColor' stroke-width='4' opacity='{.9 if hl else .45}'/>")
+        note = f"<small>{e(r['note'])}</small>" if r.get("note") else ""
+        svg += (f"<polyline points='{X - 26},{y:.1f} {X - 34},{y:.1f} {X - 44},{ly:.1f} {X - 50},{ly:.1f}' fill='none' "
+                f"stroke='currentColor' stroke-width='4' opacity='{.9 if hl else .45}'/>")
+        out += (f"<div class='rp' style='top:{ly:.0f}px'>{float(r.get('pos', 0)):g}번째</div>"
+                f"<div class='rv{hl}' style='top:{ly:.0f}px'>{e(r.get('label'))}{note}</div>")
+    return f"<div class='rk' style='width:{W}px;height:{H}px'><svg viewBox='0 0 {W} {H}'>{svg}</svg>{out}</div>"
 
 
 def top(n, total):
@@ -567,6 +608,12 @@ def slide(s, n, total):
         body = (f"<div class='grow' style='flex:.8'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"<table class='tb'><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>{why}{GROW}")
+    elif k == "rank":
+        note = f"<div class='note'>{e(s['note'])}</div>" if s.get("note") else ""
+        why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
+                f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
+                f"{rank_html(s)}{note}{why}{GROW}")
     elif k == "takeaway":
         checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
