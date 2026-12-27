@@ -207,6 +207,16 @@ FIRST_LINE_STYLES = {
     "number": ["숫자를 문장 맨 앞에('~원, ~하면 이만큼 차이 나요')", "'~하면 ~원이에요'", "숫자 두 개 비교('~는 ~, ~는 ~')"],
     "routine": ["'저는 ~할 때 ~만 봐요'", "'~는 일부러 안 해요'", "'제가 ~를 정해둔 이유가 있어요'", "'~할 때 제 규칙은 하나예요'"],
 }
+# 2026-12-28 주간 점검: 틀 5개를 돌려 쓰니 '제일 헷갈렸던 건'·'제일 큰 착각'·'생각보다 위험해요'가 한 주에 3~4번씩 나옴
+# (이번 주 틀로 시작한 글 7.0 vs 틀 없는 글 11.9 — 그 전 2주는 13.3 vs 12.7로 차이 없었으니 노이즈일 수 있음, 주 이유는 반복 느낌). → 최근 7일에 안 나온 틀만 후보로 주고, 다 나왔으면 틀 없이 쓰게 함.
+FIRST_LINE_MARKS = (
+    r"라고들 하는데|실제로는 반대", r"생각보다 위험", r"오해예요", r"순서가 틀렸", r"^[\"“']",
+    r"줄 알았", r"착각이", r"헷갈렸던", r"보는 눈이 바뀌",
+    r"만 봐요", r"일부러 안", r"정해둔 이유", r"규칙은 하나", r"절반만 맞",
+)
+FIRST_LINE_QUOTE = FIRST_LINE_MARKS[4]  # 따옴표 인용 — 3주 평균 14대로 꾸준해서 2일만 쉬면 다시 씀
+FIRST_LINE_WINDOW_DAYS = 7
+FIRST_LINE_FREE = "정해진 틀 없이, 이 글에서 가장 구체적인 사실이나 숫자를 평범한 한 문장으로"
 CONNECTIVE_START = ("그럼", "그래서", "그런데", "그러면", "그렇다면", "근데")
 
 
@@ -218,18 +228,50 @@ def _tail(line: str) -> str:
     return re.sub(r"[\s.?!,…~\"'”’)]+$", "", line)[-5:]
 
 
+def first_line_marks(line: str) -> set:
+    return {m for m in FIRST_LINE_MARKS if re.search(m, line)}
+
+
+def used_marks(recent_posts: list, days: int = FIRST_LINE_WINDOW_DAYS) -> set:
+    """최근 며칠 첫 줄에 이미 나온 틀."""
+    now = datetime.now(KST)
+    used = set()
+    for r in recent_posts:
+        try:
+            at = datetime.fromisoformat(r.get("at", ""))
+        except Exception:
+            continue
+        age = now - (at if at.tzinfo else at.replace(tzinfo=KST))
+        used |= {m for m in first_line_marks(first_line(r.get("text", "")))
+                 if age <= timedelta(days=2 if m == FIRST_LINE_QUOTE else days)}
+    return used
+
+
+def pick_first_line_style(fmt: str, recent_posts: list) -> str:
+    used = used_marks(recent_posts)
+
+    def marks(style):  # 따옴표 인용 틀은 설명문이라 정규식에 안 걸려 따로 봄
+        if "따옴표로" in style:
+            return {FIRST_LINE_QUOTE}
+        return first_line_marks(style.strip("'")) - {FIRST_LINE_QUOTE}
+    fresh = [s for s in FIRST_LINE_STYLES[fmt] if not marks(s) & used]
+    return _rng.choice(fresh + [FIRST_LINE_FREE])
+
+
 def first_line_rule(fmt: str | None, recent_posts: list) -> str:
     firsts = [first_line(r.get("text", "")) for r in recent_posts[-24:]]
     listing = "\n".join(f"  · {f}" for f in firsts if f)
     rule = ""
     if fmt in FIRST_LINE_STYLES:
-        rule = f"- 이번 첫 줄 틀: {_rng.choice(FIRST_LINE_STYLES[fmt])}. 포맷 설명의 예시보다 이 틀을 우선할 것\n"
+        rule = f"- 이번 첫 줄 틀: {pick_first_line_style(fmt, recent_posts)}. 포맷 설명의 예시보다 이 틀을 우선할 것\n"
     return rule + f"- 최근 3일 첫 줄들(아래)과 끝맺음 표현·문장 틀이 겹치면 안 됨:\n{listing}"
 
 
 def worn_first_line(text: str, recent_posts: list) -> bool:
     line = first_line(text)
     if line.startswith(CONNECTIVE_START):
+        return True
+    if first_line_marks(line) & used_marks(recent_posts):  # 최근 7일에 나온 틀이면 다시 씀
         return True
     t = _tail(line)
     if len(t) < 4:
