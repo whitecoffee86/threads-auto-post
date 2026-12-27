@@ -80,18 +80,11 @@
     "https://ideas07576.tistory.com/407",
     "https://ideas07576.tistory.com/408",
     "https://ideas07576.tistory.com/409",
-    "https://ideas07576.tistory.com/410"
+    "https://ideas07576.tistory.com/410",
+    "https://ideas07576.tistory.com/411"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-28T19:03:59.459056+09:00",
-      "link": "https://ideas07576.tistory.com/336",
-      "title": "솔리다임 상장 SK하이닉스 주가 영향 — 중복상장 논란, 1,000만원으로 계산",
-      "media_id": "18116035277025033",
-      "images": "20261028_1903",
-      "cover": "navy"
-    },
     {
       "at": "2026-10-29T19:27:59.015658+09:00",
       "link": "https://ideas07576.tistory.com/345",
@@ -561,6 +554,14 @@
       "link": "https://ideas07576.tistory.com/410",
       "title": "연봉 실수령액 표 — 연봉 5천 월 356만원, 1억은 654만원으로 78.5%만 손에 쥔다",
       "images": "20261226_1942",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-27T19:46:45.499059+09:00",
+      "link": "https://ideas07576.tistory.com/411",
+      "title": "연봉 상위 퍼센트 — 연봉 5천이면 상위 30%, 1억은 7.3%, 한가운데는 3,417만원",
+      "images": "20261227_1946",
       "cover": "navy",
       "threads_only": true
     }
@@ -1788,6 +1789,14 @@
       "item": "20261226_skit-typo-stock",
       "title": "3시간 분석한 종목 말고 실수로 산 종목만 오른 직장인",
       "media_id": "18123519422002366",
+      "kind": "skit",
+      "slot": "evening"
+    },
+    {
+      "at": "2026-12-27T19:45:21.306856+09:00",
+      "item": "20261227_skit-calendar-dividend",
+      "title": "새해 달력에 하트만 잔뜩, 팀장님한테 들킨 직장인",
+      "media_id": "18188709055429871",
       "kind": "skit",
       "slot": "evening"
     }
