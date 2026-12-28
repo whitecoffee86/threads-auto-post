@@ -81,18 +81,11 @@
     "https://ideas07576.tistory.com/408",
     "https://ideas07576.tistory.com/409",
     "https://ideas07576.tistory.com/410",
-    "https://ideas07576.tistory.com/411"
+    "https://ideas07576.tistory.com/411",
+    "https://ideas07576.tistory.com/412"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-29T19:27:59.015658+09:00",
-      "link": "https://ideas07576.tistory.com/345",
-      "title": "미국 중간선거 코스피 영향 — S&P500은 7번 모두 올랐고, 코스피는 평소와 같았다",
-      "images": "20261029_1927",
-      "cover": "cream",
-      "reel_only": true
-    },
     {
       "at": "2026-10-30T19:31:06.451310+09:00",
       "link": "https://ideas07576.tistory.com/347",
@@ -562,6 +555,14 @@
       "link": "https://ideas07576.tistory.com/411",
       "title": "연봉 상위 퍼센트 — 연봉 5천이면 상위 30%, 1억은 7.3%, 한가운데는 3,417만원",
       "images": "20261227_1946",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-28T20:48:01.466700+09:00",
+      "link": "https://ideas07576.tistory.com/412",
+      "title": "퇴직연금 1억 월 수령액 — 연 3%로 20년이면 55만원, 10년이면 96만원",
+      "images": "20261228_2047",
       "cover": "navy",
       "threads_only": true
     }
@@ -1797,6 +1798,14 @@
       "item": "20261227_skit-calendar-dividend",
       "title": "새해 달력에 하트만 잔뜩, 팀장님한테 들킨 직장인",
       "media_id": "18188709055429871",
+      "kind": "skit",
+      "slot": "evening"
+    },
+    {
+      "at": "2026-12-28T20:46:23.314618+09:00",
+      "item": "20261228_skit-fortune-cookie",
+      "title": "포춘쿠키가 손절하라고 한 직장인",
+      "media_id": "18068231708532695",
       "kind": "skit",
       "slot": "evening"
     }
