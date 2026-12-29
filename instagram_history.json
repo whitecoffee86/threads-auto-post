@@ -82,18 +82,11 @@
     "https://ideas07576.tistory.com/409",
     "https://ideas07576.tistory.com/410",
     "https://ideas07576.tistory.com/411",
-    "https://ideas07576.tistory.com/412"
+    "https://ideas07576.tistory.com/412",
+    "https://ideas07576.tistory.com/413"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-30T19:31:06.451310+09:00",
-      "link": "https://ideas07576.tistory.com/347",
-      "title": "순자산 상위 10% 커트라인 — 11억, 중간 가구는 2억 3,860만원",
-      "media_id": "17915097975551865",
-      "images": "20261030_1930",
-      "cover": "cream"
-    },
     {
       "at": "2026-10-31T19:24:47.571846+09:00",
       "link": "https://ideas07576.tistory.com/348",
@@ -563,6 +556,14 @@
       "link": "https://ideas07576.tistory.com/412",
       "title": "퇴직연금 1억 월 수령액 — 연 3%로 20년이면 55만원, 10년이면 96만원",
       "images": "20261228_2047",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-29T20:44:13.824664+09:00",
+      "link": "https://ideas07576.tistory.com/413",
+      "title": "S&P500 연평균 수익률 — 10년 14.7%, 30년 9.8%, 손해 본 10년은 803번 중 24번",
+      "images": "20261229_2044",
       "cover": "navy",
       "threads_only": true
     }
@@ -1806,6 +1807,14 @@
       "item": "20261228_skit-fortune-cookie",
       "title": "포춘쿠키가 손절하라고 한 직장인",
       "media_id": "18068231708532695",
+      "kind": "skit",
+      "slot": "evening"
+    },
+    {
+      "at": "2026-12-29T20:42:37.601138+09:00",
+      "item": "20261229_skit-bungeoppang-split-buy",
+      "title": "팀장님 붕어빵 심부름에 1개만 사 온 직장인",
+      "media_id": "18087395777340977",
       "kind": "skit",
       "slot": "evening"
     }
