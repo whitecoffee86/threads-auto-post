@@ -48,6 +48,10 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
   rank     : kicker, title, title_size(선택), h(선택, 줄 높이 px, 기본 650), split(선택, 여기까지 초록, 기본 50), rows[{pos(1~100, 앞에서
              몇 번째), label(굵은 글자), note(선택, 옆 작은 글자), hl(true면 강조)}], note(선택), why(선택)
              — 세로로 세운 100명 줄(위=맨 앞). 위치는 pos 에 비례하고, 글자가 붙으면 아래로 밀어 선으로 잇는다(예: 연봉 순서).
+  updown   : kicker, title, title_size(선택), h(선택, 그림 높이 px, 기본 520), unit(선택, 오른쪽 위 작은 글자, 예: 단위 만 원),
+             cols[{label(0선 옆 글자), value(막대 끝 글자), v(숫자, 음수 가능), hl(true면 강조)}], xname(선택, 가로축 설명), why(선택)
+             — 0선에서 위(초록)·아래(코랄)로 뻗는 세로 막대. 시간 순서로 이득이 손해로 바뀌는 때를 보여 준다(예: 예금 갈아타기
+             달마다 손익). 12칸까지. 이름표는 막대 반대쪽(0선 건너편)에 붙어 막대와 겹치지 않는다.
   takeaway : title, checks[], foot, blog, quokka(선택)
 answer 에 receipt{title, rows[{label, value, minus(true면 빨간 글자)}], total{label, value}} 를 주면 정답 밑에 흰 종이
 명세서 그림이 붙는다(예: 오른 월급에서 세금·보험료를 빼고 통장에 남는 돈).
@@ -263,6 +267,17 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .rk .rv.hl{padding:12px 24px;border-radius:20px;margin-left:-24px;background:#ff5e5b;color:#fff}
 .dark .rk .rv.hl{background:#ffc93c;color:#16213e}.rk .rv.hl small{opacity:.9}
 .rk+.why{font-size:40px}
+.ud{position:relative;margin:56px 0 0;flex:none}
+.ud .uz{position:absolute;left:-8px;right:-8px;height:5px;margin-top:-2px;border-radius:3px}
+.dark .ud .uz{background:rgba(255,246,230,.6)}.light .ud .uz{background:rgba(22,33,62,.5)}
+.ud .ub{position:absolute}.ud .ub.green{border-radius:16px 16px 0 0}.ud .ub.coral{border-radius:0 0 16px 16px}
+.ud .uv{position:absolute;transform:translateX(-50%);font-size:40px;font-weight:900;line-height:46px;white-space:nowrap;letter-spacing:-1px}
+.dark .ud .uv.neg{color:#ff8a87}.light .ud .uv.neg{color:#e5413e}
+.dark .ud .uv.pos{color:#4fdc9c}.light .ud .uv.pos{color:#149a5d}
+.ud .ul{position:absolute;transform:translateX(-50%);font-size:36px;font-weight:800;line-height:48px;white-space:nowrap;padding:0 12px;border-radius:14px}
+.dark .ud .ul.hl{background:#ffc93c;color:#16213e}.light .ud .ul.hl{background:#16213e;color:#fff6e6}
+.udh{display:flex;justify-content:space-between;font-size:32px;font-weight:800;opacity:.75;margin-top:30px}
+.ud+.why{margin-top:44px}
 """
 
 GROW = "<div class='grow'></div>"
@@ -381,6 +396,32 @@ def rank_html(s):
         out += (f"<div class='rp' style='top:{ly:.0f}px'>{float(r.get('pos', 0)):g}번째</div>"
                 f"<div class='rv{hl}' style='top:{ly:.0f}px'>{e(r.get('label'))}{note}</div>")
     return f"<div class='rk' style='width:{W}px;height:{H}px'><svg viewBox='0 0 {W} {H}'>{svg}</svg>{out}</div>"
+
+
+def updown_html(s):
+    W, H = 896, int(s.get("h", 520))
+    cl = s.get("cols", [])
+    vs = [float(c.get("v", 0)) for c in cl] or [0]
+    up, dn = max(0.0, max(vs)), max(0.0, -min(vs))
+    pad = 56  # 막대 끝 값 글자 자리
+    unit = (H - pad * ((up > 0) + (dn > 0))) / ((up + dn) or 1)
+    z = (pad if up > 0 else 0) + up * unit
+    step = W / max(1, len(cl))
+    bw = min(96, step - 14)
+    out = ""
+    for i, (c, v) in enumerate(zip(cl, vs)):
+        cx, h = step * (i + .5), max(4, abs(v) * unit)
+        hl = " hl" if c.get("hl") else ""
+        if v >= 0:
+            bar, vy, ly, k, sg = z - h, z - h - 52, z + 12, "green", "pos"
+        else:
+            bar, vy, ly, k, sg = z, z + h + 6, z - 60, "coral", "neg"
+        out += (f"<div class='ub {k}' style='left:{cx - bw / 2:.1f}px;width:{bw:.1f}px;top:{bar:.1f}px;height:{h:.1f}px'></div>"
+                f"<div class='uv {sg}' style='left:{cx:.1f}px;top:{vy:.1f}px'>{e(c.get('value'))}</div>"
+                f"<div class='ul{hl}' style='left:{cx:.1f}px;top:{ly:.1f}px'>{e(c.get('label'))}</div>")
+    head = (f"<div class='udh'><span>{e(s.get('xname'))}</span><span>{e(s.get('unit'))}</span></div>"
+            if s.get("xname") or s.get("unit") else "")
+    return f"{head}<div class='ud' style='width:{W}px;height:{H}px'>{out}<div class='uz' style='top:{z:.1f}px'></div></div>"
 
 
 def top(n, total):
@@ -614,6 +655,11 @@ def slide(s, n, total):
         body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"{rank_html(s)}{note}{why}{GROW}")
+    elif k == "updown":
+        why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
+                f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
+                f"{updown_html(s)}{why}{GROW}")
     elif k == "takeaway":
         checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
