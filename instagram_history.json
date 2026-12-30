@@ -83,18 +83,11 @@
     "https://ideas07576.tistory.com/410",
     "https://ideas07576.tistory.com/411",
     "https://ideas07576.tistory.com/412",
-    "https://ideas07576.tistory.com/413"
+    "https://ideas07576.tistory.com/413",
+    "https://ideas07576.tistory.com/414"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-10-31T19:24:47.571846+09:00",
-      "link": "https://ideas07576.tistory.com/348",
-      "title": "30대 자산 중위값 — 순자산 1억 5,585만원, 평균보다 1억 적은 이유",
-      "images": "20261031_1924",
-      "cover": "navy",
-      "reel_only": true
-    },
     {
       "at": "2026-11-01T19:50:59.134130+09:00",
       "link": "https://ideas07576.tistory.com/349",
@@ -564,6 +557,14 @@
       "link": "https://ideas07576.tistory.com/413",
       "title": "S&P500 연평균 수익률 — 10년 14.7%, 30년 9.8%, 손해 본 10년은 803번 중 24번",
       "images": "20261229_2044",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-30T20:20:11.899924+09:00",
+      "link": "https://ideas07576.tistory.com/414",
+      "title": "예금 갈아타기 계산 — 연 3% 예금 3개월 지났으면 3.9%는 돼야 이득",
+      "images": "20261230_2020",
       "cover": "navy",
       "threads_only": true
     }
@@ -1815,6 +1816,14 @@
       "item": "20261229_skit-bungeoppang-split-buy",
       "title": "팀장님 붕어빵 심부름에 1개만 사 온 직장인",
       "media_id": "18087395777340977",
+      "kind": "skit",
+      "slot": "evening"
+    },
+    {
+      "at": "2026-12-30T20:18:32.211258+09:00",
+      "item": "20261230_skit-sunrise-sell",
+      "title": "새해 해돋이 보다가 “팔아!!” 외친 직장인",
+      "media_id": "18089319767737908",
       "kind": "skit",
       "slot": "evening"
     }
