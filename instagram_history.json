@@ -84,18 +84,11 @@
     "https://ideas07576.tistory.com/411",
     "https://ideas07576.tistory.com/412",
     "https://ideas07576.tistory.com/413",
-    "https://ideas07576.tistory.com/414"
+    "https://ideas07576.tistory.com/414",
+    "https://ideas07576.tistory.com/415"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-11-01T19:50:59.134130+09:00",
-      "link": "https://ideas07576.tistory.com/349",
-      "title": "직장인 평균 저축률 — 가구 평균 30.8%, 내 저축률이면 1억까지 몇 년",
-      "media_id": "17917148454524756",
-      "images": "20261101_1950",
-      "cover": "navy"
-    },
     {
       "at": "2026-11-02T20:44:22.104546+09:00",
       "link": "https://ideas07576.tistory.com/350",
@@ -565,6 +558,14 @@
       "link": "https://ideas07576.tistory.com/414",
       "title": "예금 갈아타기 계산 — 연 3% 예금 3개월 지났으면 3.9%는 돼야 이득",
       "images": "20261230_2020",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2026-12-31T20:39:04.343922+09:00",
+      "link": "https://ideas07576.tistory.com/415",
+      "title": "코스피 연평균 수익률 — 10년 10.2%, 2025년 한 해를 빼면 4.1%",
+      "images": "20261231_2038",
       "cover": "navy",
       "threads_only": true
     }
@@ -1824,6 +1825,14 @@
       "item": "20261230_skit-sunrise-sell",
       "title": "새해 해돋이 보다가 “팔아!!” 외친 직장인",
       "media_id": "18089319767737908",
+      "kind": "skit",
+      "slot": "evening"
+    },
+    {
+      "at": "2026-12-31T20:37:33.328382+09:00",
+      "item": "20261231_skit-time-capsule",
+      "title": "1년 전 타임캡슐에서 퇴사 계획이 나온 직장인",
+      "media_id": "17965189242270820",
       "kind": "skit",
       "slot": "evening"
     }
