@@ -52,7 +52,13 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
              cols[{label(0선 옆 글자), value(막대 끝 글자), v(숫자, 음수 가능), hl(true면 강조)}], xname(선택, 가로축 설명), why(선택)
              — 0선에서 위(초록)·아래(코랄)로 뻗는 세로 막대. 시간 순서로 이득이 손해로 바뀌는 때를 보여 준다(예: 예금 갈아타기
              달마다 손익). 12칸까지. 이름표는 막대 반대쪽(0선 건너편)에 붙어 막대와 겹치지 않는다.
+  bins     : kicker, title, title_size(선택), bh(선택, 칸 높이 px, 기본 34), cols[{label(아래 글자), value(위 글자), items[칸 글자…],
+             color(coral|green|gold|blue|mute), hl(true면 이름표 강조)}], xname(선택, 가로축 설명), why(선택),
+             inset(선택, 오른쪽 끝 기둥만 높을 때 왼쪽 위 빈자리에 넣는 설명 상자)
+             — 칸 쌓기 분포 그림. 칸 하나 = 한 해(또는 한 번)이고 칸 안에 연도를 적는다(예: 1년 수익률 구간별로 몇 해였나).
   takeaway : title, checks[], foot, blog, quokka(선택)
+answer 에 years{from, to, hl[강조할 연도], note(선택)} 를 주면 정답 밑에 연도 칸(한 줄 8칸)이 붙고 강조 연도만 금색이 된다.
+table 은 big_col 에 목록([1,2])을 줄 수 있고, row_h(선택, 줄 높이 px, 기본 69)로 줄이 적을 때 표를 키운다.
 answer 에 receipt{title, rows[{label, value, minus(true면 빨간 글자)}], total{label, value}} 를 주면 정답 밑에 흰 종이
 명세서 그림이 붙는다(예: 오른 월급에서 세금·보험료를 빼고 통장에 남는 돈).
 answer 에 cal{cells(글자열, u=오름·d=내림, 5칸씩 한 주), note(선택)} 를 주면 정답 밑에 월~금 달력 그림이 붙는다.
@@ -278,6 +284,24 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .dark .ud .ul.hl{background:#ffc93c;color:#16213e}.light .ud .ul.hl{background:#16213e;color:#fff6e6}
 .udh{display:flex;justify-content:space-between;font-size:32px;font-weight:800;opacity:.75;margin-top:30px}
 .ud+.why{margin-top:44px}
+.yrs{display:grid;grid-template-columns:repeat(8,1fr);gap:14px;margin-top:52px}
+.yrs i{font-style:normal;height:84px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800}
+.dark .yrs i{background:rgba(255,246,230,.12);color:rgba(255,246,230,.62)}
+.light .yrs i{background:rgba(22,33,62,.09);color:rgba(22,33,62,.6)}
+.yrs i.hl{background:#ffc93c!important;color:#16213e!important;font-weight:900;font-size:44px;box-shadow:0 0 0 7px rgba(255,201,60,.3)}
+.bn{display:flex;align-items:flex-end;gap:18px;margin-top:40px;flex:none}
+.bn .bc1{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.bn .bn-v{font-size:50px;font-weight:900;text-align:center;margin-bottom:12px;letter-spacing:-1px;line-height:1}
+.bn i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:9px;margin-bottom:5px;font-size:25px;font-weight:800;color:#fff;line-height:1}
+.bn i.gold{color:#16213e}
+.dark .bn i.mute{background:rgba(255,246,230,.24);color:#fff6e6}.light .bn i.mute{background:rgba(22,33,62,.42)}
+.bnx{display:flex;gap:18px;margin:8px 0 0;padding-top:14px;flex:none}
+.dark .bnx{border-top:4px solid rgba(255,246,230,.35)}.light .bnx{border-top:4px solid rgba(22,33,62,.3)}
+.bnx div{flex:1 1 0;min-width:0;text-align:center;font-size:35px;font-weight:900;line-height:1.15;white-space:nowrap;letter-spacing:-1px;padding:8px 0;border-radius:16px}
+.bnx div.hl{background:#ffb703;color:#16213e}
+.bnx+.why,.bnx+.note+.why{margin-top:32px}
+.bn{position:relative}
+.bn .why{position:absolute;left:0;top:0;width:calc(80% - 14px);font-size:42px;padding:28px 34px}
 """
 
 GROW = "<div class='grow'></div>"
@@ -482,6 +506,13 @@ def slide(s, n, total):
             tl = (f"<div class='rc'><div class='rt'>{e(r.get('title'))}</div>{rr}"
                   f"<div class='rr tot'><span>{e(t0.get('label'))}</span><b>{e(t0.get('value'))}</b></div></div>"
                   f"<div class='grow'></div>")
+        if not tl and s.get("years"):
+            y = s["years"]
+            hl = {int(v) for v in y.get("hl", [])}
+            cells = "".join(f"<i class='{'hl' if v in hl else ''}'>’{v % 100:02d}</i>"
+                            for v in range(int(y["from"]), int(y["to"]) + 1))
+            nt = f"<div class='note' style='margin-top:30px'>{e(y['note'])}</div>" if y.get("note") else ""
+            tl = f"<div class='yrs'>{cells}</div>{nt}<div class='grow'></div>"
         if not tl and s.get("bars"):
             tl = (f"<div class='{'tight' if s.get('tight') else ''}'><div class='bars'>{bars_html(s['bars'])}</div></div>"
                   f"<div class='grow'></div>")
@@ -639,11 +670,13 @@ def slide(s, n, total):
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"{line_html(s.get('line') or {})}{note}{why}{GROW}")
     elif k == "table":
-        bc = int(s.get("big_col", 1))
+        bc = s.get("big_col", 1)
+        bc = {int(x) for x in (bc if isinstance(bc, list) else [bc])}
+        rh = f" style='height:{int(s['row_h'])}px'" if s.get("row_h") else ""
         th = "".join(f"<th>{e(x)}</th>" for x in s.get("head", []))
         trs = "".join(
             f"<tr class='{'hl' if r.get('hl') else ''}'>"
-            + "".join(f"<td class='{'bc' if i == bc else ''}'>{e(c)}</td>" for i, c in enumerate(r.get("cells", [])))
+            + "".join(f"<td class='{'bc' if i in bc else ''}'{rh}>{e(c)}</td>" for i, c in enumerate(r.get("cells", [])))
             + "</tr>" for r in s.get("rows", []))
         why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
         body = (f"<div class='grow' style='flex:.8'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
@@ -660,6 +693,20 @@ def slide(s, n, total):
         body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
                 f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
                 f"{updown_html(s)}{why}{GROW}")
+    elif k == "bins":
+        bh = int(s.get("bh", 34))
+        cl = s.get("cols", [])
+        cs = "".join(
+            f"<div class='bc1'><div class='bn-v'>{e(c.get('value'))}</div>"
+            + "".join(f"<i class='{c.get('color', 'mute')}' style='height:{bh}px'>{e(x)}</i>" for x in c.get("items", []))
+            + "</div>" for c in cl)
+        xs = "".join(f"<div class='{'hl' if c.get('hl') else ''}'>{e(c.get('label'))}</div>" for c in cl)
+        ins = f"<div class='why'>{e(s['inset'])}</div>" if s.get("inset") else ""
+        xn = f"<div class='note' style='margin-top:10px;font-size:29px'>{e(s['xname'])}</div>" if s.get("xname") else ""
+        why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
+        body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
+                f"<div class='title' style='font-size:{int(s.get('title_size', 68))}px'>{e(s.get('title'))}</div>"
+                f"<div class='bn'>{ins}{cs}</div><div class='bnx'>{xs}</div>{xn}{why}{GROW}")
     elif k == "takeaway":
         checks ="".join(f"<div class='check'>✅ <span>{e(c)}</span></div>" for c in s.get("checks", []))
         blog = f"<div class='blog'>📎 {e(s['blog'])}</div>" if s.get("blog") else ""
