@@ -34,7 +34,7 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
              (scale 생략 시 가장 긴 행 합계). answer 에 stack: rows 를 주면 정답 밑에 같은 막대가 붙는다.
   cols     : kicker, title, title_size(선택), cols[{label(막대 아래 글자), tag(그 밑 작은 글자, 선택), value(막대 위 글자),
              v(숫자), color(coral|green|gold)}], max(선택, 꽉 찬 높이의 값, 기본 가장 큰 v), line{v, text}(선택, 점선 기준선),
-             height(선택, 그림 높이 px, 기본 560), why(선택)
+             height(선택, 그림 높이 px, 기본 560), tag_size(선택, 막대 밑 작은 글자 크기 px, 기본 26), why(선택)
              — 세로 막대(예: 금리별 '진 비율'). 막대가 7개 안팎일 때 가로 막대보다 덜 길다. 기준선 글자는 선 위 왼쪽.
   dots     : kicker, title, title_size(선택), groups[{label, value, n(점 개수), color}], note(선택, 작은 근거 글자), why(선택)
              — 점 하나 = 1번. 묶음마다 같은 크기 점을 n개 그대로 찍어 횟수 차이를 눈으로 보게 한다(예: 1,158번 vs 3번).
@@ -58,6 +58,8 @@ spec = {"slides": [ {type, theme(dark|light, 생략하면 번갈아), ...}, ... 
              — 칸 쌓기 분포 그림. 칸 하나 = 한 해(또는 한 번)이고 칸 안에 연도를 적는다(예: 1년 수익률 구간별로 몇 해였나).
   takeaway : title, checks[], foot, blog, quokka(선택)
 answer 에 years{from, to, hl[강조할 연도], note(선택)} 를 주면 정답 밑에 연도 칸(한 줄 8칸)이 붙고 강조 연도만 금색이 된다.
+  years 에 from/to 대신 list[[연도, 색(green|coral|hl), 글자(선택)]…] 를 주면 띄엄띄엄 있는 해를 색칠해 늘어놓고, per(선택)로
+  한 줄 칸 수를 정한다(예: 4년마다 돌아오는 해 19번 중 오른 해·내린 해).
 table 은 big_col 에 목록([1,2])을 줄 수 있고, row_h(선택, 줄 높이 px, 기본 69)로 줄이 적을 때 표를 키운다.
 answer 에 receipt{title, rows[{label, value, minus(true면 빨간 글자)}], total{label, value}} 를 주면 정답 밑에 흰 종이
 명세서 그림이 붙는다(예: 오른 월급에서 세금·보험료를 빼고 통장에 남는 돈).
@@ -288,6 +290,7 @@ section.s{width:1080px;height:1350px;position:relative;overflow:hidden;padding:1
 .yrs i{font-style:normal;height:84px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800}
 .dark .yrs i{background:rgba(255,246,230,.12);color:rgba(255,246,230,.62)}
 .light .yrs i{background:rgba(22,33,62,.09);color:rgba(22,33,62,.6)}
+.yrs i.green{background:#22b573;color:#fff}.yrs i.coral{background:#ff5e5b;color:#fff}
 .yrs i.hl{background:#ffc93c!important;color:#16213e!important;font-weight:900;font-size:44px;box-shadow:0 0 0 7px rgba(255,201,60,.3)}
 .bn{display:flex;align-items:flex-end;gap:18px;margin-top:40px;flex:none}
 .bn .bc1{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:stretch}
@@ -428,8 +431,9 @@ def updown_html(s):
     vs = [float(c.get("v", 0)) for c in cl] or [0]
     up, dn = max(0.0, max(vs)), max(0.0, -min(vs))
     pad = 56  # 막대 끝 값 글자 자리
-    unit = (H - pad * ((up > 0) + (dn > 0))) / ((up + dn) or 1)
-    z = (pad if up > 0 else 0) + up * unit
+    top_pad = pad if up > 0 else 64  # 전부 마이너스면 0선 위는 이름표 자리
+    unit = (H - top_pad - pad * (dn > 0)) / ((up + dn) or 1)
+    z = top_pad + up * unit
     step = W / max(1, len(cl))
     bw = min(96, step - 14)
     out = ""
@@ -509,10 +513,15 @@ def slide(s, n, total):
         if not tl and s.get("years"):
             y = s["years"]
             hl = {int(v) for v in y.get("hl", [])}
-            cells = "".join(f"<i class='{'hl' if v in hl else ''}'>’{v % 100:02d}</i>"
-                            for v in range(int(y["from"]), int(y["to"]) + 1))
+            if y.get("list"):  # 띄엄띄엄 있는 해: [연도, 색, 글자(선택)] 목록
+                cells = "".join(f"<i class='{c[1]}'>{e(c[2]) if len(c) > 2 else f'’{int(c[0]) % 100:02d}'}</i>"
+                                for c in y["list"])
+            else:
+                cells = "".join(f"<i class='{'hl' if v in hl else ''}'>’{v % 100:02d}</i>"
+                                for v in range(int(y["from"]), int(y["to"]) + 1))
             nt = f"<div class='note' style='margin-top:30px'>{e(y['note'])}</div>" if y.get("note") else ""
-            tl = f"<div class='yrs'>{cells}</div>{nt}<div class='grow'></div>"
+            per = f" style='grid-template-columns:repeat({int(y['per'])},1fr)'" if y.get("per") else ""
+            tl = f"<div class='yrs'{per}>{cells}</div>{nt}<div class='grow'></div>"
         if not tl and s.get("bars"):
             tl = (f"<div class='{'tight' if s.get('tight') else ''}'><div class='bars'>{bars_html(s['bars'])}</div></div>"
                   f"<div class='grow'></div>")
@@ -646,7 +655,8 @@ def slide(s, n, total):
         if ln:
             line = (f"<div class='cline' style='bottom:{float(ln.get('v', 0)) / mx * plot:.0f}px'>"
                     f"<span>{e(ln.get('text'))}</span></div>")
-        xs = "".join(f"<div class='cx'>{e(c.get('label'))}" + (f"<small>{e(c['tag'])}</small>" if c.get("tag") else "")
+        tsz = f" style='font-size:{int(s['tag_size'])}px'" if s.get("tag_size") else ""
+        xs = "".join(f"<div class='cx'>{e(c.get('label'))}" + (f"<small{tsz}>{e(c['tag'])}</small>" if c.get("tag") else "")
                      + "</div>" for c in cl)
         why = f"<div class='why'>{e(s['why'])}</div>" if s.get("why") else ""
         body = (f"<div class='grow' style='flex:.12'></div><div class='kicker' style='margin-bottom:14px'>{e(s.get('kicker'))}</div>"
