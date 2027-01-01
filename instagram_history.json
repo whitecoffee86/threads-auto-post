@@ -85,18 +85,11 @@
     "https://ideas07576.tistory.com/412",
     "https://ideas07576.tistory.com/413",
     "https://ideas07576.tistory.com/414",
-    "https://ideas07576.tistory.com/415"
+    "https://ideas07576.tistory.com/415",
+    "https://ideas07576.tistory.com/416"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-11-02T20:44:22.104546+09:00",
-      "link": "https://ideas07576.tistory.com/350",
-      "title": "JEPQ 배당금 계산 — 1억이면 세후 월 83만원, 월 100만원은 1,545주",
-      "images": "20261102_2043",
-      "cover": "cream",
-      "reel_only": true
-    },
     {
       "at": "2026-11-03T20:23:58.310837+09:00",
       "link": "https://ideas07576.tistory.com/351",
@@ -566,6 +559,14 @@
       "link": "https://ideas07576.tistory.com/415",
       "title": "코스피 연평균 수익률 — 10년 10.2%, 2025년 한 해를 빼면 4.1%",
       "images": "20261231_2038",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2027-01-01T20:48:02.991691+09:00",
+      "link": "https://ideas07576.tistory.com/416",
+      "title": "청년도약계좌 만기 수령액 계산 — 월 70만원 5년 최대 4,954만원, 3년 뒤 금리 3%까지 반영",
+      "images": "20270101_2047",
       "cover": "navy",
       "threads_only": true
     }
@@ -1833,6 +1834,14 @@
       "item": "20261231_skit-time-capsule",
       "title": "1년 전 타임캡슐에서 퇴사 계획이 나온 직장인",
       "media_id": "17965189242270820",
+      "kind": "skit",
+      "slot": "evening"
+    },
+    {
+      "at": "2027-01-01T20:46:27.133279+09:00",
+      "item": "20270101_skit-tteokguk-averaging",
+      "title": "떡국에도 물타기하는 직장인",
+      "media_id": "17877360735648277",
       "kind": "skit",
       "slot": "evening"
     }
