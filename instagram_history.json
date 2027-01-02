@@ -86,18 +86,11 @@
     "https://ideas07576.tistory.com/413",
     "https://ideas07576.tistory.com/414",
     "https://ideas07576.tistory.com/415",
-    "https://ideas07576.tistory.com/416"
+    "https://ideas07576.tistory.com/416",
+    "https://ideas07576.tistory.com/417"
   ],
   "token_refreshed_at": "2026-11-03T20:23:18.821258+09:00",
   "log": [
-    {
-      "at": "2026-11-03T20:23:58.310837+09:00",
-      "link": "https://ideas07576.tistory.com/351",
-      "title": "금리 인상 주가 영향 — 첫 인상 뒤 3개월은 7번 중 5번 하락, 1년 뒤엔 6번 상승",
-      "media_id": "17999524620102582",
-      "images": "20261103_2023",
-      "cover": "cream"
-    },
     {
       "at": "2026-11-04T20:40:08.035620+09:00",
       "link": "https://ideas07576.tistory.com/352",
@@ -567,6 +560,14 @@
       "link": "https://ideas07576.tistory.com/416",
       "title": "청년도약계좌 만기 수령액 계산 — 월 70만원 5년 최대 4,954만원, 3년 뒤 금리 3%까지 반영",
       "images": "20270101_2047",
+      "cover": "navy",
+      "threads_only": true
+    },
+    {
+      "at": "2027-01-02T19:53:50.194142+09:00",
+      "link": "https://ideas07576.tistory.com/417",
+      "title": "금리 인상 금값 관계 — 첫 인상 1년 뒤 7번 중 4번 하락, 끝난 뒤엔 원화로 7번 다 올랐다",
+      "images": "20270102_1953",
       "cover": "navy",
       "threads_only": true
     }
@@ -1842,6 +1843,14 @@
       "item": "20270101_skit-tteokguk-averaging",
       "title": "떡국에도 물타기하는 직장인",
       "media_id": "17877360735648277",
+      "kind": "skit",
+      "slot": "evening"
+    },
+    {
+      "at": "2027-01-02T19:52:18.951908+09:00",
+      "item": "20270102_skit-boss-new-car",
+      "title": "팀장님 새 차 후진 봐주다가 '조금만 더!' 외친 직장인",
+      "media_id": "17930633907447096",
       "kind": "skit",
       "slot": "evening"
     }
